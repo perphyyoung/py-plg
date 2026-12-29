@@ -164,6 +164,7 @@ aside {
   height: 44px;
   display: flex;
   align-items: center;
+  justify-content: center;
   padding: 0 12px;
   border: none;
   border-radius: 999px;
@@ -172,7 +173,7 @@ aside {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 500;
-  text-align: left;
+  text-align: center;
   text-shadow: var(--glass-text-shadow);
   cursor: pointer;
 }
