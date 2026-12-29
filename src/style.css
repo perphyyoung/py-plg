@@ -16,8 +16,14 @@
 
 :root {
   color-scheme: light;
-  --color-window-bg: #f5f5f7;
-  --sidebar-bg: linear-gradient(160deg, #f2f2f5 0%, #e6ecf5 55%, #e8f1ec 100%);
+  --color-window-bg:
+    radial-gradient(circle at 12% 18%, #ffe2c6 0%, transparent 45%),
+    radial-gradient(circle at 85% 12%, #cfe3ff 0%, transparent 50%),
+    radial-gradient(circle at 65% 90%, #d3f0e2 0%, transparent 55%),
+    linear-gradient(135deg, #f7f4ef 0%, #eef3f9 55%, #eef6f2 100%);
+  --sidebar-glass-bg: rgba(255, 255, 255, 0.56);
+  --sidebar-glass-border: rgba(255, 255, 255, 0.7);
+  --sidebar-glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
   --color-border: rgba(0, 0, 0, 0.12);
   --color-text-primary: #1d1d1f;
   --color-text-secondary: #4a4a4f;
@@ -38,8 +44,14 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-window-bg: #1c1c1e;
-  --sidebar-bg: linear-gradient(160deg, #2c2c2e 0%, #242a33 55%, #1f2a2a 100%);
+  --color-window-bg:
+    radial-gradient(circle at 12% 18%, #4a2a12 0%, transparent 45%),
+    radial-gradient(circle at 85% 12%, #12305c 0%, transparent 50%),
+    radial-gradient(circle at 65% 90%, #0f3b36 0%, transparent 55%),
+    linear-gradient(135deg, #16161a 0%, #111820 55%, #0f1a1a 100%);
+  --sidebar-glass-bg: rgba(38, 42, 50, 0.62);
+  --sidebar-glass-border: rgba(255, 255, 255, 0.16);
+  --sidebar-glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
   --color-border: rgba(255, 255, 255, 0.14);
   --color-text-primary: #f5f5f7;
   --color-text-secondary: #a8a8ad;

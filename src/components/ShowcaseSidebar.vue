@@ -115,9 +115,13 @@ aside {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin: 12px;
   padding: 20px var(--sidebar-gutter);
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--color-border);
+  border-radius: 20px;
+  border: 1px solid var(--sidebar-glass-border);
+  background: var(--sidebar-glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: var(--sidebar-glass-shadow);
   overflow-y: auto;
 }
 
