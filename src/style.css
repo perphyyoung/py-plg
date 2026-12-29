@@ -17,7 +17,7 @@
 :root {
   color-scheme: light;
   --color-window-bg: #f5f5f7;
-  --color-sidebar-bg: #ececee;
+  --sidebar-bg: linear-gradient(160deg, #f2f2f5 0%, #e6ecf5 55%, #e8f1ec 100%);
   --color-border: rgba(0, 0, 0, 0.12);
   --color-text-primary: #1d1d1f;
   --color-text-secondary: #4a4a4f;
@@ -25,6 +25,7 @@
   --color-accent-text: #ffffff;
   --color-hover-bg: rgba(0, 0, 0, 0.06);
   --color-focus-ring: #0066cc;
+  --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   --stage-card-bg:
     radial-gradient(circle at 25% 25%, #ffd08a 0%, transparent 55%),
     radial-gradient(circle at 78% 72%, #8ecdf7 0%, transparent 55%),
@@ -38,7 +39,7 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --color-window-bg: #1c1c1e;
-  --color-sidebar-bg: #2c2c2e;
+  --sidebar-bg: linear-gradient(160deg, #2c2c2e 0%, #242a33 55%, #1f2a2a 100%);
   --color-border: rgba(255, 255, 255, 0.14);
   --color-text-primary: #f5f5f7;
   --color-text-secondary: #a8a8ad;
@@ -46,6 +47,7 @@
   --color-accent-text: #ffffff;
   --color-hover-bg: rgba(255, 255, 255, 0.08);
   --color-focus-ring: #6cb2ff;
+  --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   --stage-card-bg:
     radial-gradient(circle at 25% 25%, #b45309 0%, transparent 55%),
     radial-gradient(circle at 78% 72%, #1d4ed8 0%, transparent 55%),
