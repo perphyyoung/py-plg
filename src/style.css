@@ -3,6 +3,11 @@
 /* 组件库产物内的 Tailwind 类名不在 src 下，需要显式纳入扫描才能生成对应工具类 */
 @source "../node_modules/@wxperia/liquid-glass-vue/dist/index.js";
 
+/* 组件库的模糊/折射层没自带圆角，Chromium 下 backdrop-filter 会在胶囊四角露出矩形底 */
+.glass__warp {
+  border-radius: inherit;
+}
+
 @theme {
   --font-sans:
     "SF Pro Text", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI",
