@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* 组件库产物内的 Tailwind 类名不在 src 下，需要显式纳入扫描才能生成对应工具类 */
+@source "../node_modules/@wxperia/liquid-glass-vue/dist/index.js";
+
+@theme {
+  --font-sans:
+    "SF Pro Text", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI",
+    "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --color-window-bg: #f5f5f7;
+  --color-sidebar-bg: #ececee;
+  --color-border: rgba(0, 0, 0, 0.12);
+  --color-text-primary: #1d1d1f;
+  --color-text-secondary: #4a4a4f;
+  --color-accent: #0066cc;
+  --color-accent-text: #ffffff;
+  --color-hover-bg: rgba(0, 0, 0, 0.06);
+  --color-focus-ring: #0066cc;
+  --stage-card-bg:
+    radial-gradient(circle at 25% 25%, #ffd08a 0%, transparent 55%),
+    radial-gradient(circle at 78% 72%, #8ecdf7 0%, transparent 55%),
+    linear-gradient(135deg, #fff1dc 0%, #e3f2fd 55%, #d7f0e4 100%);
+  --stage-button-bg:
+    radial-gradient(circle at 30% 30%, #ffb37a 0%, transparent 55%),
+    radial-gradient(circle at 75% 70%, #7fd4c8 0%, transparent 55%),
+    linear-gradient(135deg, #fff0e3 0%, #e0f5f1 55%, #e8f1fb 100%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-window-bg: #1c1c1e;
+  --color-sidebar-bg: #2c2c2e;
+  --color-border: rgba(255, 255, 255, 0.14);
+  --color-text-primary: #f5f5f7;
+  --color-text-secondary: #a8a8ad;
+  --color-accent: #1f6feb;
+  --color-accent-text: #ffffff;
+  --color-hover-bg: rgba(255, 255, 255, 0.08);
+  --color-focus-ring: #6cb2ff;
+  --stage-card-bg:
+    radial-gradient(circle at 25% 25%, #b45309 0%, transparent 55%),
+    radial-gradient(circle at 78% 72%, #1d4ed8 0%, transparent 55%),
+    linear-gradient(135deg, #2a1a0b 0%, #0d2438 55%, #0b2b26 100%);
+  --stage-button-bg:
+    radial-gradient(circle at 30% 30%, #9a3412 0%, transparent 55%),
+    radial-gradient(circle at 75% 70%, #0f766e 0%, transparent 55%),
+    linear-gradient(135deg, #2a1509 0%, #0b2624 55%, #0e1f2e 100%);
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--color-window-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

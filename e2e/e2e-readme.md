@@ -1,0 +1,40 @@
+# e2e 测试范围
+
+每个文件对应一类场景。两位数字前缀只表示阅读顺序，与执行顺序无关——Playwright 并行跑。
+
+| 文件                         | 覆盖范围                                                 |
+| ---------------------------- | -------------------------------------------------------- |
+| `01-app-shell.spec.ts`       | 窗口骨架、左侧组件列表与默认选中项                       |
+| `02-showcase-switch.spec.ts` | 左侧列表切换、按钮点击反馈、主题跟随系统、重启恢复选中项 |
+| `03-theme-toggle.spec.ts`    | 手动深浅切换、不再跟随系统、重启记住选择                 |
+
+## 01-app-shell.spec.ts
+
+- 应用外壳可见
+- 左侧「组件列表」导航恰有两项
+- 默认选中「用户信息卡片」并展示对应标题
+
+## 02-showcase-switch.spec.ts
+
+- 点击「退出登录按钮」切换右侧展示与 `aria-current` 选中态
+- 点击退出登录按钮后 `role="status"` 出现「已点击退出登录按钮」
+- `emulateMedia({ colorScheme })` 切换系统深浅色后，「深色模式」按钮的 `aria-pressed` 跟随变化
+- 切换后 `slot.relaunch()` 重启仍恢复上次选中项
+
+## 03-theme-toggle.spec.ts
+
+- 无手动选择时跟随系统深浅色（「深色模式」按钮 `aria-pressed` 反映当前模式）
+- 点击「深色模式」按钮后 `aria-pressed` 变为 `true`
+- 手动选择后系统改回浅色仍保持 `aria-pressed="true"`
+- `slot.relaunch()` 重启后仍保持 `aria-pressed="true"`
+
+## 约定
+
+- 用例一律 `import { test, expect } from "./fixtures"`：实例按 spec 文件复用，换文件时自动关旧实例并删数据目录
+- 启动耗时不计入用例 timeout（slot fixture 自带 15s 预算）
+- 需要「关闭再打开」时用 `slot.relaunch()`，不要自己 launch；重启后通过 `slot.page` 取新页面
+- 数据建在 `slot.base` 下，随实例销毁自动清理，用例结束不需要手动 rm
+- 用例标题与结果由 fixtures 自动写入 `plg.log`（`▶` / `✓ 通过` / `✗`）
+- 共用函数在 `e2e-helper.ts`（`e2eEnv` / `makeWorkdir` / `launchApp`），日志在 `e2e-logger.ts`
+- 定位器一律语义化，名称用 `exact: true`；动态文案用锚定正则
+- 用例覆盖范围变化后，同步更新本文件对应章节
