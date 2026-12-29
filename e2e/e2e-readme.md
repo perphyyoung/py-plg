@@ -10,13 +10,12 @@
 
 ## 01-app-shell.spec.ts
 
-- 应用外壳可见
-- 左侧「组件列表」导航恰有两项
-- 默认选中「用户信息卡片」并展示对应标题
+- 左侧「组件列表」导航可见且恰有两项
+- 默认选中「卡片」并展示对应标题
 
 ## 02-showcase-switch.spec.ts
 
-- 点击「退出登录按钮」切换右侧展示与 `aria-current` 选中态
+- 点击「按钮」切换右侧展示与 `aria-current` 选中态
 - 点击退出登录按钮后 `role="status"` 出现「已点击退出登录按钮」
 - `emulateMedia({ colorScheme })` 切换系统深浅色后，「深色模式」按钮的 `aria-pressed` 跟随变化
 - 切换后 `slot.relaunch()` 重启仍恢复上次选中项

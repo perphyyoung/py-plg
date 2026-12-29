@@ -18,7 +18,7 @@ function handleLogout(): void {
 <template>
   <section data-part="demo" aria-labelledby="logout-button-title">
     <header data-part="header">
-      <h2 id="logout-button-title" data-part="title">退出登录按钮</h2>
+      <h2 id="logout-button-title" data-part="title">按钮</h2>
       <p data-part="desc">点击后给出操作反馈，展示悬停与按压状态。</p>
     </header>
     <div ref="stageRef" data-part="stage">

@@ -12,7 +12,7 @@ const stageRef = ref<HTMLElement>();
 <template>
   <section data-part="demo" aria-labelledby="user-info-card-title">
     <header data-part="header">
-      <h2 id="user-info-card-title" data-part="title">用户信息卡片</h2>
+      <h2 id="user-info-card-title" data-part="title">卡片</h2>
       <p data-part="desc">展示头像、姓名、职位与联系信息。</p>
     </header>
     <div ref="stageRef" data-part="stage">

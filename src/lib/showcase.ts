@@ -9,12 +9,12 @@ export interface ShowcaseItem {
 export const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
   {
     id: "user-info-card",
-    title: "用户信息卡片",
+    title: "卡片",
     description: "展示头像、姓名、职位与联系信息。",
   },
   {
     id: "logout-button",
-    title: "退出登录按钮",
+    title: "按钮",
     description: "点击后给出操作反馈，展示悬停与按压状态。",
   },
 ];
