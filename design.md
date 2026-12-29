@@ -23,7 +23,7 @@
 - 每个示例展示块自带本地渐变背景（浅 / 深各一套，固定高度 360px，不用紫色系），不使用外链图片。
 - 展示区头部只保留组件名与一句用途说明，不加材质标签或 eyebrow；描述只写组件做什么，不重复材质。
 - `LiquidGlass` 的 `overLight` 按当前主题取值：浅色主题为 `true`，深色主题为 `false`。
-- 交互反馈用 `aria-live="polite"` 的状态文字（`role="status"`），不用 Modal / Alert。
+- 交互反馈用小号 Liquid Glass 胶囊（`padding="6px 14px"`、`cornerRadius=999`、`role="status"` + `aria-live="polite"`），反馈槽固定高度 32px 避免布局跳动，不用 Modal / Alert。
 - 可点击的玻璃按钮内部使用原生 `<button>`，保证键盘与旁白可用。
 
 ## 本项目约定

@@ -50,7 +50,23 @@ function handleLogout(): void {
         </button>
       </LiquidGlass>
     </div>
-    <p data-part="feedback" role="status" aria-live="polite">{{ feedback }}</p>
+    <div data-part="feedback-slot" role="status" aria-live="polite">
+      <LiquidGlass
+        v-if="feedback"
+        :displacement-scale="24"
+        :blur-amount="0.06"
+        :saturation="140"
+        :aberration-intensity="2"
+        :elasticity="0.05"
+        :corner-radius="999"
+        :over-light="!isDark"
+        :mode="GlassMode.standard"
+        :style="{ position: 'absolute', top: '50%', left: '50%' }"
+        padding="6px 14px"
+      >
+        <span data-part="feedback">{{ feedback }}</span>
+      </LiquidGlass>
+    </div>
   </section>
 </template>
 
@@ -117,10 +133,18 @@ function handleLogout(): void {
   height: 20px;
 }
 
+[data-part="feedback-slot"] {
+  position: relative;
+  height: 32px;
+}
+
 [data-part="feedback"] {
-  margin: 0;
-  min-height: 1.5em;
-  font-size: 0.875rem;
-  color: var(--color-text-secondary);
+  display: block;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  text-shadow: var(--glass-text-shadow);
 }
 </style>
