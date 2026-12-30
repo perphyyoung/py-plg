@@ -6,10 +6,10 @@ import {
   resolveThemeMode,
   saveThemePreference,
   toggleThemeMode,
-  type ThemeStorage,
 } from "./theme";
+import type { KeyValueStorage } from "./storage";
 
-function createStorage(initial: Record<string, string> = {}): ThemeStorage {
+function createStorage(initial: Record<string, string> = {}): KeyValueStorage {
   const data = new Map(Object.entries(initial));
   return {
     getItem: (key) => data.get(key) ?? null,
@@ -43,7 +43,7 @@ describe("主题偏好解析", () => {
 describe("主题偏好持久化", () => {
   it("保存后可读回", () => {
     const storage = createStorage();
-    saveThemePreference(storage, "dark");
+    saveThemePreference("dark", storage);
     expect(storage.getItem(THEME_STORAGE_KEY)).toBe("dark");
     expect(loadThemePreference(storage)).toBe("dark");
   });
@@ -55,7 +55,7 @@ describe("主题偏好持久化", () => {
 
   it("存储异常时报告错误并回退 system", () => {
     const onError = vi.fn();
-    const broken: ThemeStorage = {
+    const broken: KeyValueStorage = {
       getItem: () => {
         throw new Error("denied");
       },
@@ -65,7 +65,7 @@ describe("主题偏好持久化", () => {
     };
     expect(loadThemePreference(broken, onError)).toBe("system");
     expect(onError).toHaveBeenCalledWith(expect.stringContaining("读取主题偏好失败"));
-    saveThemePreference(broken, "dark", onError);
+    saveThemePreference("dark", broken, onError);
     expect(onError).toHaveBeenCalledWith(expect.stringContaining("保存主题偏好失败"));
   });
 });

@@ -16,10 +16,6 @@ defineProps<{
   isDark: boolean;
 }>();
 
-function reportStorageError(message: string): void {
-  void window.api.log("warn", message);
-}
-
 const OPTIONS = [
   "Apple 苹果",
   "Banana 香蕉",
@@ -55,20 +51,18 @@ const SAMPLE_LINES = [
 const stageRef = ref<HTMLElement>();
 const allPanelRef = ref<HTMLElement>();
 const monoPanelRef = ref<HTMLElement>();
-const selected = ref(
-  loadSearchableDropdownSelected(window.localStorage, OPTIONS, reportStorageError),
-);
-const allFont = ref(loadAllFontFamilySelection(window.localStorage, reportStorageError));
-const monoFont = ref(loadMonoFontFamilySelection(window.localStorage, reportStorageError));
+const selected = ref(loadSearchableDropdownSelected(OPTIONS));
+const allFont = ref(loadAllFontFamilySelection());
+const monoFont = ref(loadMonoFontFamilySelection());
 
 watch(selected, (value) => {
-  saveSearchableDropdownSelected(window.localStorage, value, reportStorageError);
+  saveSearchableDropdownSelected(value);
 });
 watch(allFont, (value) => {
-  saveAllFontFamilySelection(window.localStorage, value, reportStorageError);
+  saveAllFontFamilySelection(value);
 });
 watch(monoFont, (value) => {
-  saveMonoFontFamilySelection(window.localStorage, value, reportStorageError);
+  saveMonoFontFamilySelection(value);
 });
 
 const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛选`);

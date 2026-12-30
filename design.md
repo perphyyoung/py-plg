@@ -33,5 +33,6 @@
 
 - 组件样式内聚在各自 SFC 的 scoped style；`src/style.css` 只放全局语义色变量与基础样式。
 - 组件库产物中的 Tailwind 类名通过 `@source` 纳入扫描，不手写重复样式。
+- 本地存储统一经 `src/lib/storage.ts`（读取校验回退 + 异常上报 + `plg:` 前缀），功能模块只声明 key、label 与校验函数，不再各自 `try/catch` 或直接访问 `window.localStorage`。
 
 （若新项目与 `pbp` 不在同一父目录，同步修改本文件与 `AGENTS.md` 中的 `../pbp/...` 引用路径。）

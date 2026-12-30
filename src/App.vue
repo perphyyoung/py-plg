@@ -13,12 +13,8 @@ import {
   type ShowcaseId,
 } from "./lib/showcase";
 
-function reportStorageError(message: string): void {
-  void window.api.log("warn", message);
-}
-
-const { isDark, mode, toggle: toggleTheme } = useTheme(reportStorageError);
-const selectedId = ref<ShowcaseId>(loadSelectedShowcase(window.localStorage, reportStorageError));
+const { isDark, mode, toggle: toggleTheme } = useTheme();
+const selectedId = ref<ShowcaseId>(loadSelectedShowcase());
 
 watchEffect(() => {
   document.documentElement.dataset.theme = mode.value;
@@ -26,7 +22,7 @@ watchEffect(() => {
 
 function handleSelect(id: ShowcaseId): void {
   selectedId.value = id;
-  saveSelectedShowcase(window.localStorage, id, reportStorageError);
+  saveSelectedShowcase(id);
 }
 
 onMounted(() => {

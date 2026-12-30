@@ -1,3 +1,10 @@
+import {
+  STORAGE_KEY_PREFIX,
+  createPersistedValue,
+  type KeyValueStorage,
+  type StorageErrorReporter,
+} from "./storage";
+
 export type ShowcaseId =
   | "common-icons"
   | "user-info-card"
@@ -46,39 +53,26 @@ export function resolveShowcaseId(value: unknown): ShowcaseId {
   return isShowcaseId(value) ? value : DEFAULT_SHOWCASE_ID;
 }
 
-export interface SelectionStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
+export const SELECTED_SHOWCASE_STORAGE_KEY = `${STORAGE_KEY_PREFIX}selected-showcase`;
 
-export type StorageErrorReporter = (message: string) => void;
-
-export const SELECTED_SHOWCASE_STORAGE_KEY = "plg:selected-showcase";
+const selectedShowcase = createPersistedValue<ShowcaseId>({
+  key: SELECTED_SHOWCASE_STORAGE_KEY,
+  label: "选中项",
+  parse: (raw) => resolveShowcaseId(raw),
+  fallback: DEFAULT_SHOWCASE_ID,
+});
 
 export function loadSelectedShowcase(
-  storage: SelectionStorage,
+  storage?: KeyValueStorage,
   onError?: StorageErrorReporter,
 ): ShowcaseId {
-  try {
-    return resolveShowcaseId(storage.getItem(SELECTED_SHOWCASE_STORAGE_KEY));
-  } catch (error) {
-    onError?.(`[showcase] 读取选中项失败：${describeError(error)}`);
-    return DEFAULT_SHOWCASE_ID;
-  }
+  return selectedShowcase.load(storage, onError);
 }
 
 export function saveSelectedShowcase(
-  storage: SelectionStorage,
   id: ShowcaseId,
+  storage?: KeyValueStorage,
   onError?: StorageErrorReporter,
 ): void {
-  try {
-    storage.setItem(SELECTED_SHOWCASE_STORAGE_KEY, id);
-  } catch (error) {
-    onError?.(`[showcase] 保存选中项失败：${describeError(error)}`);
-  }
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  selectedShowcase.save(id, storage, onError);
 }

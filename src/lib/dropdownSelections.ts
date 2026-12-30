@@ -1,105 +1,89 @@
 /**
  * 下拉框选择持久化：第 1 节可搜索下拉框、第 2 节全部字体与等宽字体两个面板的选择。
- * 与主题/当前展示项一致，写 localStorage（Chromium 数据落在应用数据目录）；读写异常不抛出，交给上报。
+ * 读写、异常上报与回退统一走 storage 基础设施。
  */
 import { sanitizeFontFamily } from "./font";
+import {
+  STORAGE_KEY_PREFIX,
+  appStorage,
+  createPersistedValue,
+  readStoredValue,
+  writeStoredValue,
+  type KeyValueStorage,
+  type StorageErrorReporter,
+} from "./storage";
 
-export interface SelectionStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
-
-export type StorageErrorReporter = (message: string) => void;
-
-export const SEARCHABLE_DROPDOWN_SELECTED_KEY = "plg:dropdown-selected";
-export const ALL_FONT_SELECTED_KEY = "plg:font-all-selected";
-export const MONO_FONT_SELECTED_KEY = "plg:font-mono-selected";
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+export const SEARCHABLE_DROPDOWN_SELECTED_KEY = `${STORAGE_KEY_PREFIX}dropdown-selected`;
+export const ALL_FONT_SELECTED_KEY = `${STORAGE_KEY_PREFIX}font-all-selected`;
+export const MONO_FONT_SELECTED_KEY = `${STORAGE_KEY_PREFIX}font-mono-selected`;
 
 /** 读取可搜索下拉框的已选值：不在当前候选项里视为失效，回退空串 */
 export function loadSearchableDropdownSelected(
-  storage: SelectionStorage,
   options: readonly string[],
+  storage: KeyValueStorage = appStorage,
   onError?: StorageErrorReporter,
 ): string {
-  try {
-    const value = storage.getItem(SEARCHABLE_DROPDOWN_SELECTED_KEY) ?? "";
-    return options.includes(value) ? value : "";
-  } catch (error) {
-    onError?.(`[dropdown] 读取已选项失败：${describeError(error)}`);
-    return "";
-  }
+  return readStoredValue(
+    storage,
+    SEARCHABLE_DROPDOWN_SELECTED_KEY,
+    (raw) => {
+      const value = raw ?? "";
+      return options.includes(value) ? value : "";
+    },
+    "",
+    "下拉框已选项",
+    onError,
+  );
 }
 
 export function saveSearchableDropdownSelected(
-  storage: SelectionStorage,
   value: string,
+  storage: KeyValueStorage = appStorage,
   onError?: StorageErrorReporter,
 ): void {
-  try {
-    storage.setItem(SEARCHABLE_DROPDOWN_SELECTED_KEY, value);
-  } catch (error) {
-    onError?.(`[dropdown] 保存已选项失败：${describeError(error)}`);
-  }
+  writeStoredValue(storage, SEARCHABLE_DROPDOWN_SELECTED_KEY, value, "下拉框已选项", onError);
 }
 
-function loadFontFamilyValue(
-  storage: SelectionStorage,
-  key: string,
-  label: string,
-  onError?: StorageErrorReporter,
-): string {
-  try {
-    return sanitizeFontFamily(storage.getItem(key) ?? "");
-  } catch (error) {
-    onError?.(`[dropdown] 读取${label}字体失败：${describeError(error)}`);
-    return "";
-  }
-}
+const allFontValue = createPersistedValue({
+  key: ALL_FONT_SELECTED_KEY,
+  label: "全部字体家族",
+  parse: (raw) => sanitizeFontFamily(raw ?? ""),
+  fallback: "",
+});
 
-function saveFontFamilyValue(
-  storage: SelectionStorage,
-  key: string,
-  label: string,
-  value: string,
-  onError?: StorageErrorReporter,
-): void {
-  try {
-    storage.setItem(key, sanitizeFontFamily(value));
-  } catch (error) {
-    onError?.(`[dropdown] 保存${label}字体失败：${describeError(error)}`);
-  }
-}
+const monoFontValue = createPersistedValue({
+  key: MONO_FONT_SELECTED_KEY,
+  label: "等宽字体家族",
+  parse: (raw) => sanitizeFontFamily(raw ?? ""),
+  fallback: "",
+});
 
 export function loadAllFontFamilySelection(
-  storage: SelectionStorage,
+  storage?: KeyValueStorage,
   onError?: StorageErrorReporter,
 ): string {
-  return loadFontFamilyValue(storage, ALL_FONT_SELECTED_KEY, "全部字体", onError);
+  return allFontValue.load(storage, onError);
 }
 
 export function saveAllFontFamilySelection(
-  storage: SelectionStorage,
   value: string,
+  storage?: KeyValueStorage,
   onError?: StorageErrorReporter,
 ): void {
-  saveFontFamilyValue(storage, ALL_FONT_SELECTED_KEY, "全部字体", value, onError);
+  allFontValue.save(sanitizeFontFamily(value), storage, onError);
 }
 
 export function loadMonoFontFamilySelection(
-  storage: SelectionStorage,
+  storage?: KeyValueStorage,
   onError?: StorageErrorReporter,
 ): string {
-  return loadFontFamilyValue(storage, MONO_FONT_SELECTED_KEY, "等宽", onError);
+  return monoFontValue.load(storage, onError);
 }
 
 export function saveMonoFontFamilySelection(
-  storage: SelectionStorage,
   value: string,
+  storage?: KeyValueStorage,
   onError?: StorageErrorReporter,
 ): void {
-  saveFontFamilyValue(storage, MONO_FONT_SELECTED_KEY, "等宽", value, onError);
+  monoFontValue.save(sanitizeFontFamily(value), storage, onError);
 }

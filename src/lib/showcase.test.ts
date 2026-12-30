@@ -7,10 +7,10 @@ import {
   loadSelectedShowcase,
   resolveShowcaseId,
   saveSelectedShowcase,
-  type SelectionStorage,
 } from "./showcase";
+import type { KeyValueStorage } from "./storage";
 
-function createStorage(initial: Record<string, string> = {}): SelectionStorage {
+function createStorage(initial: Record<string, string> = {}): KeyValueStorage {
   const data = new Map(Object.entries(initial));
   return {
     getItem: (key) => data.get(key) ?? null,
@@ -51,7 +51,7 @@ describe("resolveShowcaseId", () => {
 describe("选中项持久化", () => {
   it("保存后可读回", () => {
     const storage = createStorage();
-    saveSelectedShowcase(storage, "logout-button");
+    saveSelectedShowcase("logout-button", storage);
     expect(storage.getItem(SELECTED_SHOWCASE_STORAGE_KEY)).toBe("logout-button");
     expect(loadSelectedShowcase(storage)).toBe("logout-button");
   });
@@ -65,7 +65,7 @@ describe("选中项持久化", () => {
 
   it("存储异常时报告错误并回退默认项", () => {
     const onError = vi.fn();
-    const broken: SelectionStorage = {
+    const broken: KeyValueStorage = {
       getItem: () => {
         throw new Error("denied");
       },
@@ -75,7 +75,7 @@ describe("选中项持久化", () => {
     };
     expect(loadSelectedShowcase(broken, onError)).toBe(DEFAULT_SHOWCASE_ID);
     expect(onError).toHaveBeenCalledWith(expect.stringContaining("读取选中项失败"));
-    saveSelectedShowcase(broken, "logout-button", onError);
+    saveSelectedShowcase("logout-button", broken, onError);
     expect(onError).toHaveBeenCalledWith(expect.stringContaining("保存选中项失败"));
   });
 });

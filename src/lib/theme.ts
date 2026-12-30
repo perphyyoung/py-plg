@@ -1,16 +1,16 @@
+import {
+  STORAGE_KEY_PREFIX,
+  createPersistedValue,
+  type KeyValueStorage,
+  type StorageErrorReporter,
+} from "./storage";
+
 export type ThemeMode = "light" | "dark";
 
 /** system 表示未手动选择，跟随系统外观 */
 export type ThemePreference = ThemeMode | "system";
 
-export const THEME_STORAGE_KEY = "plg:theme";
-
-export interface ThemeStorage {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
-
-export type ThemeStorageErrorReporter = (message: string) => void;
+export const THEME_STORAGE_KEY = `${STORAGE_KEY_PREFIX}theme`;
 
 export function isThemeMode(value: unknown): value is ThemeMode {
   return value === "light" || value === "dark";
@@ -29,30 +29,24 @@ export function toggleThemeMode(current: ThemeMode): ThemeMode {
   return current === "dark" ? "light" : "dark";
 }
 
+const themePreference = createPersistedValue<ThemePreference>({
+  key: THEME_STORAGE_KEY,
+  label: "主题偏好",
+  parse: parseThemePreference,
+  fallback: "system",
+});
+
 export function loadThemePreference(
-  storage: ThemeStorage,
-  onError?: ThemeStorageErrorReporter,
+  storage?: KeyValueStorage,
+  onError?: StorageErrorReporter,
 ): ThemePreference {
-  try {
-    return parseThemePreference(storage.getItem(THEME_STORAGE_KEY));
-  } catch (error) {
-    onError?.(`[theme] 读取主题偏好失败：${describeError(error)}`);
-    return "system";
-  }
+  return themePreference.load(storage, onError);
 }
 
 export function saveThemePreference(
-  storage: ThemeStorage,
   mode: ThemeMode,
-  onError?: ThemeStorageErrorReporter,
+  storage?: KeyValueStorage,
+  onError?: StorageErrorReporter,
 ): void {
-  try {
-    storage.setItem(THEME_STORAGE_KEY, mode);
-  } catch (error) {
-    onError?.(`[theme] 保存主题偏好失败：${describeError(error)}`);
-  }
-}
-
-function describeError(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  themePreference.save(mode, storage, onError);
 }
