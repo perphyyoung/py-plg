@@ -297,6 +297,7 @@ test("最近使用字体右键可移除且重启后保持移除", async ({ slot 
 
 test("所有字体右键复制名称且固定在首项", async ({ slot }) => {
   const { page } = slot;
+  await page.emulateMedia({ colorScheme: "light" });
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
   await nav.getByRole("button", { name: "下拉框", exact: true }).click();
 
@@ -328,6 +329,10 @@ test("所有字体右键复制名称且固定在首项", async ({ slot }) => {
   await expect(listbox).toBeVisible();
   await expect.poll(() => slot.app.evaluate(({ clipboard }) => clipboard.readText())).toBe("Arial");
   await expect(page.getByRole("status")).toHaveText("已复制：Arial");
+  await expect(page.getByText("已复制：Arial", { exact: true })).toHaveCSS(
+    "color",
+    "rgb(0, 137, 50)",
+  );
   await expect(page.getByText("已复制：Arial", { exact: true })).toBeHidden();
 
   // 其他字体（已映射中文名）：右键只有复制名称，复制的是显示名称

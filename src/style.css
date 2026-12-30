@@ -37,6 +37,11 @@
   --color-accent-text: #ffffff;
   --color-hover-bg: rgba(0, 0, 0, 0.06);
   --color-focus-ring: #0066cc;
+  /* toast 语义色：取 HIG 系统色「增强对比度（浅色）」，保证浅色玻璃上的对比度 */
+  --color-toast-info: #1e6ef4;
+  --color-toast-success: #008932;
+  --color-toast-warning: #c55300;
+  --color-toast-error: #e9152d;
   --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
   --stage-card-bg:
     radial-gradient(circle at 25% 25%, #ffd08a 0%, transparent 55%),
@@ -73,6 +78,11 @@
   --color-accent-text: #ffffff;
   --color-hover-bg: rgba(255, 255, 255, 0.08);
   --color-focus-ring: #6cb2ff;
+  /* toast 语义色：取 HIG 系统色「默认（深色）」 */
+  --color-toast-info: #0091ff;
+  --color-toast-success: #30d158;
+  --color-toast-warning: #ff9230;
+  --color-toast-error: #ff4245;
   --glass-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   --stage-card-bg:
     radial-gradient(circle at 25% 25%, #b45309 0%, transparent 55%),

@@ -10,8 +10,12 @@ defineProps<{
 
 const stageRef = ref<HTMLElement>();
 
-function handleIconClick(icon: { name: string; codePoint: string }): void {
-  showToast(`已点击：${icon.name}（${icon.codePoint}）`);
+function handleIconClick(icon: {
+  name: string;
+  codePoint: string;
+  tone?: "success" | "warning" | "error";
+}): void {
+  showToast(`已点击：${icon.name}（${icon.codePoint}）`, icon.tone ?? "info");
 }
 </script>
 
@@ -42,6 +46,7 @@ function handleIconClick(icon: { name: string; codePoint: string }): void {
               <button
                 type="button"
                 data-part="icon-button"
+                :data-tone="icon.tone"
                 :aria-label="`${icon.name} ${icon.codePoint}`"
               >
                 <span data-part="glyph" role="img" :aria-label="icon.name">{{ icon.glyph }}</span>
@@ -147,6 +152,19 @@ function handleIconClick(icon: { name: string; codePoint: string }): void {
   line-height: 1;
   color: #ffffff;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* 状态图标按 HIG 语义色绘制（浅/深主题由 style.css 的 token 自动切换） */
+[data-part="icon-button"][data-tone="success"] [data-part="glyph"] {
+  color: var(--color-toast-success);
+}
+
+[data-part="icon-button"][data-tone="warning"] [data-part="glyph"] {
+  color: var(--color-toast-warning);
+}
+
+[data-part="icon-button"][data-tone="error"] [data-part="glyph"] {
+  color: var(--color-toast-error);
 }
 
 [data-part="code"] {

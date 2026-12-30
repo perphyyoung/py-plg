@@ -79,7 +79,7 @@ const searchPlaceholder = computed(() =>
 async function copyFontFamilyName(family: string): Promise<void> {
   const text = displayFontFamily(family, FONT_FAMILY_MAP);
   const ok = await copyToClipboard(text);
-  showToast(ok ? `已复制：${text}` : "复制失败");
+  showToast(ok ? `已复制：${text}` : "复制失败", ok ? "success" : "error");
 }
 
 const contextActions = [
