@@ -25,10 +25,13 @@ const props = withDefaults(
     mouseContainer?: HTMLElement;
     /** true 时仅列等宽字体，占位文案改为「默认（等宽字体栈）」 */
     monoOnly?: boolean;
+    /** 最近使用字体（最多 5 项，已按最近在前排序）；面板顶部展示并默认选中第一项 */
+    recent?: string[];
   }>(),
   {
     mouseContainer: undefined,
     monoOnly: false,
+    recent: () => [],
   },
 );
 
@@ -46,6 +49,18 @@ const listDetail = ref("");
 const options = computed(() =>
   props.monoOnly ? families.value.filter((_, i) => monoFlags.value[i]) : families.value,
 );
+
+/** 分组：顶部「最近使用」（仅保留当前面板可用的字体），其余为「其他字体」并排除最近使用 */
+const groups = computed(() => {
+  const base = options.value;
+  const recent = props.recent.filter((family) => base.includes(family));
+  if (recent.length === 0) return [{ label: "", options: base }];
+  const other = base.filter((family) => !recent.includes(family));
+  return [
+    { label: "最近使用", options: recent },
+    { label: "其他字体", options: other },
+  ];
+});
 
 const placeholder = computed(() => (props.monoOnly ? "默认（等宽字体栈）" : "默认（系统字体栈）"));
 
@@ -83,6 +98,15 @@ async function loadFonts() {
   }
 }
 
+/** 展开时枚举字体（首次）；默认选择调整为最近使用的第一项 */
+async function handleOpen() {
+  await loadFonts();
+  const firstRecent = props.recent.find((family) => options.value.includes(family));
+  if (firstRecent && props.modelValue !== firstRecent) {
+    emit("update:modelValue", sanitizeFontFamily(firstRecent));
+  }
+}
+
 function pickFont(value: string) {
   emit("update:modelValue", sanitizeFontFamily(value));
 }
@@ -92,6 +116,7 @@ function pickFont(value: string) {
   <SearchableDropdown
     :model-value="modelValue"
     :options="options"
+    :groups="groups"
     :is-dark="isDark"
     :mouse-container="mouseContainer"
     :loading="loading"
@@ -102,7 +127,7 @@ function pickFont(value: string) {
     :filter="filterFn"
     :display="displayFn"
     :panel-width="320"
-    @open="loadFonts"
+    @open="handleOpen"
     @update:model-value="pickFont"
   />
 </template>

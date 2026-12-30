@@ -20,6 +20,8 @@ const props = withDefaults(
   defineProps<{
     modelValue: string;
     options: string[];
+    /** 分组选项（如「最近使用」「其他字体」）；传入时忽略 options，且每个分组分别过滤 */
+    groups?: { label: string; options: string[] }[];
     isDark: boolean;
     /** 玻璃折射参照容器（示例页 stage）；不传用触发器自身 */
     mouseContainer?: HTMLElement;
@@ -41,6 +43,7 @@ const props = withDefaults(
     maxVisible?: number;
   }>(),
   {
+    groups: undefined,
     mouseContainer: undefined,
     placeholder: "",
     searchPlaceholder: "搜索…",
@@ -79,19 +82,59 @@ const truncated = ref(false);
 const searchInput = ref<HTMLInputElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
 
-const matched = computed(() => (props.filter ?? filterOptions)(props.options, keyword.value));
+const matchedGroups = computed(() => {
+  const groups = props.groups ?? [{ label: "", options: props.options }];
+  const runFilter = props.filter ?? filterOptions;
+  return groups
+    .map((group) => ({ label: group.label, options: runFilter(group.options, keyword.value) }))
+    .filter((group) => group.options.length > 0);
+});
+
+const matched = computed(() => matchedGroups.value.flatMap((group) => group.options));
 
 /// 只渲染 maxVisible 项，但保证当前选中项在窗口内
-const visible = computed(() => {
+const visibleRange = computed(() => {
   const list = matched.value;
-  if (list.length <= props.maxVisible) return list;
+  const n = list.length;
+  if (n <= props.maxVisible) return { start: 0, count: n };
   const idx = list.indexOf(props.modelValue);
-  if (idx < 0) return list.slice(0, props.maxVisible);
+  if (idx < 0) return { start: 0, count: props.maxVisible };
   const start = Math.min(
     Math.max(0, idx - Math.floor(props.maxVisible / 2)),
-    Math.max(0, list.length - props.maxVisible),
+    Math.max(0, n - props.maxVisible),
   );
-  return list.slice(start, start + props.maxVisible);
+  return { start, count: props.maxVisible };
+});
+
+const visible = computed(() =>
+  matched.value.slice(
+    visibleRange.value.start,
+    visibleRange.value.start + visibleRange.value.count,
+  ),
+);
+
+/// 按分组渲染窗口内的项，index 是摊平后的序号（键盘移动与高亮共用）
+const visibleGroups = computed(() => {
+  const { start, count } = visibleRange.value;
+  if (count === 0) return [];
+  const end = start + count;
+  let cursor = 0;
+  const result: { label: string; items: { opt: string; index: number }[] }[] = [];
+  for (const group of matchedGroups.value) {
+    const groupStart = cursor;
+    const groupEnd = groupStart + group.options.length;
+    cursor = groupEnd;
+    const from = Math.max(start, groupStart);
+    const to = Math.min(end, groupEnd);
+    if (from >= to) continue;
+    result.push({
+      label: group.label,
+      items: group.options
+        .slice(from - groupStart, to - groupStart)
+        .map((opt, i) => ({ opt, index: from + i })),
+    });
+  }
+  return result;
 });
 
 const displayValue = computed(() => props.display ?? ((v: string) => v));
@@ -344,21 +387,29 @@ onBeforeUnmount(() => {
             <p v-if="notice" data-part="notice">{{ notice }}</p>
             <ul ref="listEl" role="listbox" aria-label="选项" data-part="list">
               <li v-if="loading" data-part="empty">加载中…</li>
-              <li v-for="(opt, i) in visible" :key="opt">
-                <button
-                  type="button"
-                  data-part="option"
-                  :data-active="i === activeIndex"
-                  :data-selected="opt === modelValue"
-                  @mouseenter="activeIndex = i"
-                  @click="pick(opt)"
-                >
-                  <span data-part="option-check" aria-hidden="true">{{
-                    opt === modelValue ? "✓" : ""
-                  }}</span>
-                  <span data-part="option-label">{{ displayValue(opt) }}</span>
-                </button>
-              </li>
+              <template
+                v-for="(group, groupIndex) in visibleGroups"
+                :key="`${groupIndex}-${group.label}`"
+              >
+                <li v-if="group.label" data-part="group-label" role="presentation">
+                  {{ group.label }}
+                </li>
+                <li v-for="item in group.items" :key="item.opt">
+                  <button
+                    type="button"
+                    data-part="option"
+                    :data-active="item.index === activeIndex"
+                    :data-selected="item.opt === modelValue"
+                    @mouseenter="activeIndex = item.index"
+                    @click="pick(item.opt)"
+                  >
+                    <span data-part="option-check" aria-hidden="true">{{
+                      item.opt === modelValue ? "✓" : ""
+                    }}</span>
+                    <span data-part="option-label">{{ displayValue(item.opt) }}</span>
+                  </button>
+                </li>
+              </template>
               <li v-if="!loading && matched.length === 0" data-part="empty">{{ emptyText }}</li>
             </ul>
           </div>
@@ -570,6 +621,14 @@ onBeforeUnmount(() => {
 
 [data-part="list"]::-webkit-scrollbar-track {
   background: transparent;
+}
+
+[data-part="group-label"] {
+  padding: 6px 12px 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-shadow: var(--glass-text-shadow);
 }
 
 [data-part="option"] {

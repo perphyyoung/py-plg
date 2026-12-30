@@ -160,3 +160,75 @@ test("三个下拉框的选择重启后恢复", async ({ slot }) => {
     /^"?Consolas/,
   );
 });
+
+test("最近使用分组排在最前且打开时默认选中第一项", async ({ slot }) => {
+  const { page } = slot;
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const region = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const allPanel = region.getByRole("group", { name: "全部字体家族", exact: true });
+  const trigger = allPanel.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true });
+  await trigger.click();
+
+  const listbox = page.getByRole("listbox", { name: "选项", exact: true });
+  await expect(page.getByText("最近使用", { exact: true })).toBeVisible();
+  await expect(page.getByText("其他字体", { exact: true })).toBeVisible();
+  // 顺序本身有含义：最近使用第一项应排在下拉最上方
+  await expect(listbox.getByRole("button").first()).toHaveAccessibleName(
+    "微软雅黑 (Microsoft YaHei)",
+  );
+  await expect(
+    listbox.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }),
+  ).toHaveCount(1);
+
+  const search = page.getByRole("textbox", { name: "搜索选项", exact: true });
+  await search.fill("Arial");
+  await listbox.getByRole("button", { name: "Arial", exact: true }).click();
+  await expect(listbox).toBeHidden();
+  await expect(allPanel.getByRole("button", { name: "Arial", exact: true })).toBeVisible();
+
+  // 再打开：Arial 成为最近使用第一项并已勾选，原微软雅黑不再出现在其他字体中重复渲染
+  await allPanel.getByRole("button", { name: "Arial", exact: true }).click();
+  await expect(listbox.getByRole("button").first()).toHaveAccessibleName("Arial");
+  await expect(listbox.getByRole("button", { name: "Arial", exact: true })).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+  await expect(
+    listbox.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }),
+  ).toHaveAttribute("data-selected", "false");
+  await expect(
+    listbox.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }),
+  ).toHaveCount(1);
+
+  // 清除筛选后重新打开：默认选择调整为最近使用第一项（Arial）
+  await page.getByRole("button", { name: "清除筛选", exact: true }).click();
+  await expect(
+    allPanel.getByRole("button", { name: "默认（系统字体栈）", exact: true }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+
+  await allPanel.getByRole("button", { name: "默认（系统字体栈）", exact: true }).click();
+  await expect(allPanel.getByRole("button", { name: "Arial", exact: true })).toBeVisible();
+  await expect(page.getByText("当前筛选：Arial", { exact: true })).toBeVisible();
+  await expect(listbox.getByRole("button", { name: "Arial", exact: true })).toHaveAttribute(
+    "data-selected",
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+
+  // 等宽面板的最近使用独立：只保留等宽字体的最近选择
+  const monoPanel = region.getByRole("group", { name: "等宽字体", exact: true });
+  await monoPanel.getByRole("button", { name: "Consolas", exact: true }).click();
+  await expect(page.getByText("最近使用", { exact: true })).toBeVisible();
+  await expect(listbox.getByRole("button").first()).toHaveAccessibleName("Consolas");
+  await expect(listbox.getByRole("button", { name: "Consolas", exact: true })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+});

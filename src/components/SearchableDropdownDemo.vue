@@ -4,10 +4,15 @@ import FontFamilySelect from "./FontFamilySelect.vue";
 import SearchableDropdown from "./SearchableDropdown.vue";
 import {
   loadAllFontFamilySelection,
+  loadAllFontRecent,
   loadMonoFontFamilySelection,
+  loadMonoFontRecent,
   loadSearchableDropdownSelected,
+  pushRecentFont,
   saveAllFontFamilySelection,
+  saveAllFontRecent,
   saveMonoFontFamilySelection,
+  saveMonoFontRecent,
   saveSearchableDropdownSelected,
 } from "../lib/dropdownSelections";
 import { buildFontFamilyValue, buildMonoFontFamilyValue } from "../lib/font";
@@ -54,15 +59,25 @@ const monoPanelRef = ref<HTMLElement>();
 const selected = ref(loadSearchableDropdownSelected(OPTIONS));
 const allFont = ref(loadAllFontFamilySelection());
 const monoFont = ref(loadMonoFontFamilySelection());
+const allRecent = ref(loadAllFontRecent());
+const monoRecent = ref(loadMonoFontRecent());
 
 watch(selected, (value) => {
   saveSearchableDropdownSelected(value);
 });
 watch(allFont, (value) => {
   saveAllFontFamilySelection(value);
+  if (value) {
+    allRecent.value = pushRecentFont(allRecent.value, value);
+    saveAllFontRecent(allRecent.value);
+  }
 });
 watch(monoFont, (value) => {
   saveMonoFontFamilySelection(value);
+  if (value) {
+    monoRecent.value = pushRecentFont(monoRecent.value, value);
+    saveMonoFontRecent(monoRecent.value);
+  }
 });
 
 const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛选`);
@@ -106,7 +121,12 @@ const monoSampleFontFamily = computed(() => buildMonoFontFamilyValue(monoFont.va
             <span v-for="line in SAMPLE_LINES" :key="line" data-part="sample-line">{{ line }}</span>
           </p>
           <div data-part="panel-control">
-            <FontFamilySelect v-model="allFont" :is-dark="isDark" :mouse-container="allPanelRef" />
+            <FontFamilySelect
+              v-model="allFont"
+              :is-dark="isDark"
+              :mouse-container="allPanelRef"
+              :recent="allRecent"
+            />
           </div>
         </div>
         <div ref="monoPanelRef" data-part="font-panel" role="group" aria-label="等宽字体">
@@ -118,6 +138,7 @@ const monoSampleFontFamily = computed(() => buildMonoFontFamilyValue(monoFont.va
               v-model="monoFont"
               :is-dark="isDark"
               :mouse-container="monoPanelRef"
+              :recent="monoRecent"
               mono-only
             />
           </div>
