@@ -9,11 +9,11 @@ test("展开下拉框后可搜索并清除搜索词", async ({ slot }) => {
   const trigger = region.getByRole("button", { name: "请选择", exact: true });
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.hover();
-  await expect(page.getByRole("tooltip", { name: "请选择", exact: true })).toBeVisible();
+  await expect(page.getByRole("tooltip", { name: "请选择", exact: true })).toBeHidden();
   await trigger.click();
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
 
-  const search = page.getByPlaceholder("在 9 个选项中筛选", { exact: true });
+  const search = page.getByPlaceholder("在 11 个选项中筛选", { exact: true });
   await expect(search).toBeFocused();
 
   const listbox = page.getByRole("listbox", { name: "选项", exact: true });
@@ -37,6 +37,29 @@ test("展开下拉框后可搜索并清除搜索词", async ({ slot }) => {
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
 });
 
+test("触发器文本被截断时悬停才显示完整提示", async ({ slot }) => {
+  const { page } = slot;
+  const longOption = "Advanced Configuration and Power Interface 高级配置与电源接口";
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const region = page.getByRole("region", { name: "下拉框", exact: true });
+  await region.getByRole("button", { name: "请选择", exact: true }).click();
+  const listbox = page.getByRole("listbox", { name: "选项", exact: true });
+  await listbox.getByRole("button", { name: longOption, exact: true }).click();
+  await expect(listbox).toBeHidden();
+
+  const longTrigger = region.getByRole("button", { name: longOption, exact: true });
+  await longTrigger.hover();
+  await expect(page.getByRole("tooltip", { name: longOption, exact: true })).toBeVisible();
+
+  await longTrigger.click();
+  await expect(page.getByText(`当前筛选：${longOption}`, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "清除筛选", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+});
+
 test("搜索词与当前筛选同时存在时两个清除按钮各自生效", async ({ slot }) => {
   const { page } = slot;
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
@@ -49,7 +72,7 @@ test("搜索词与当前筛选同时存在时两个清除按钮各自生效", as
   await listbox.getByRole("button", { name: "Apple 苹果", exact: true }).click();
   await region.getByRole("button", { name: "Apple 苹果", exact: true }).click();
 
-  const search = page.getByPlaceholder("在 9 个选项中筛选", { exact: true });
+  const search = page.getByPlaceholder("在 11 个选项中筛选", { exact: true });
   await search.fill("ban");
   await expect(listbox.getByRole("button", { name: "Banana 香蕉", exact: true })).toBeVisible();
   await expect(page.getByText("当前筛选：Apple 苹果", { exact: true })).toBeVisible();
@@ -92,5 +115,5 @@ test("选中后可一键清除当前筛选", async ({ slot }) => {
   await expect(page.getByText("当前筛选：Apple 苹果", { exact: true })).toBeHidden();
   const trigger = region.getByRole("button", { name: "请选择", exact: true });
   await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(page.getByPlaceholder("在 9 个选项中筛选", { exact: true })).toBeFocused();
+  await expect(page.getByPlaceholder("在 11 个选项中筛选", { exact: true })).toBeFocused();
 });

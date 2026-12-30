@@ -8,7 +8,7 @@
  * - 打开时滚动到当前选中项；候选过多只渲染 maxVisible 项，并保证选中项在窗口内；
  * - 键盘 ↑/↓ 移动、Enter 选中、Esc 关闭；已选值可在顶部固定行一键清除（选中态不只靠颜色：✓ + 加粗）。
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
 import LiquidGlassTooltip from "./LiquidGlassTooltip.vue";
 import { filterOptions } from "../lib/filterOptions";
@@ -53,6 +53,9 @@ const keyword = ref("");
 const activeIndex = ref(0);
 const anchor = ref<{ left: number; right: number; top: number; width: number } | null>(null);
 const trigger = ref<HTMLElement | null>(null);
+const labelEl = ref<HTMLElement | null>(null);
+/** 触发器文本被省略号截断时为 true：此时才显示完整文本提示 */
+const truncated = ref(false);
 const searchInput = ref<HTMLInputElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
 
@@ -170,7 +173,25 @@ function onKeydown(e: KeyboardEvent) {
   }
 }
 
-onBeforeUnmount(close);
+function updateTruncated() {
+  const el = labelEl.value;
+  truncated.value = !!el && el.scrollWidth > el.clientWidth + 1;
+}
+
+watch(displayText, async () => {
+  await nextTick();
+  updateTruncated();
+});
+
+onMounted(() => {
+  updateTruncated();
+  window.addEventListener("resize", updateTruncated);
+});
+
+onBeforeUnmount(() => {
+  close();
+  window.removeEventListener("resize", updateTruncated);
+});
 </script>
 
 <template>
@@ -198,10 +219,18 @@ onBeforeUnmount(close);
           :aria-expanded="open ? 'true' : 'false'"
         >
           <!-- 提示只绑定在文本上：悬停按钮空白/箭头区域不弹气泡 -->
-          <LiquidGlassTooltip :label="displayText" :is-dark="isDark" :z-index="Z_INDEX + 1">
-            <span data-part="label" :data-placeholder="modelValue ? 'false' : 'true'">{{
-              displayText
-            }}</span>
+          <LiquidGlassTooltip
+            :label="displayText"
+            :is-dark="isDark"
+            :disabled="!truncated"
+            :z-index="Z_INDEX + 1"
+          >
+            <span
+              ref="labelEl"
+              data-part="label"
+              :data-placeholder="modelValue ? 'false' : 'true'"
+              >{{ displayText }}</span
+            >
           </LiquidGlassTooltip>
           <span data-part="chevron" aria-hidden="true">▾</span>
         </button>

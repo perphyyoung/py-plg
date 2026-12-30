@@ -16,6 +16,8 @@ const OPTIONS = [
   "Liquid Glass",
   "常用图标 Common Icons",
   "可搜索下拉框",
+  "Advanced Configuration and Power Interface 高级配置与电源接口",
+  "International Business Machines Corporation 国际商业机器公司",
 ];
 
 const stageRef = ref<HTMLElement>();

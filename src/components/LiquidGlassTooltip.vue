@@ -3,16 +3,19 @@
  * Liquid Glass 提示气泡：替代原生 title 的悬停/聚焦提示。
  * 通过 Teleport 渲染到 body 并 fixed 定位在宿主元素下方，避免被面板的 overflow: hidden 裁剪。
  */
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
 
 const props = withDefaults(
   defineProps<{
     label: string;
     isDark: boolean;
+    /** 为 true 时不显示提示（如宿主文本未被截断） */
+    disabled?: boolean;
     zIndex?: number;
   }>(),
   {
+    disabled: false,
     zIndex: 1001,
   },
 );
@@ -26,6 +29,7 @@ const visible = ref(false);
 const anchor = ref<{ x: number; y: number } | null>(null);
 
 function show() {
+  if (props.disabled) return;
   const el = host.value;
   if (!el) return;
   const rect = el.getBoundingClientRect();
@@ -39,6 +43,14 @@ function show() {
 function hide() {
   visible.value = false;
 }
+
+// 显示期间条件变为不可用（如文本由截断恢复完整）时立即收起
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) hide();
+  },
+);
 </script>
 
 <template>
