@@ -37,6 +37,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: "update:modelValue", v: string): void;
+  (e: "remove-recent", family: string): void;
 }>();
 
 const loading = ref(false);
@@ -71,6 +72,14 @@ const notice = computed(() =>
 const searchPlaceholder = computed(() =>
   options.value.length ? `在 ${options.value.length} 个字体家族中筛选` : "搜索字体",
 );
+
+const contextActions = [
+  {
+    label: "从最近使用移除",
+    available: (family: string) => props.recent.includes(family),
+    run: (family: string) => emit("remove-recent", family),
+  },
+];
 
 const filterFn = (list: string[], query: string): string[] =>
   filterFontFamilies(list, query, FONT_FAMILY_MAP);
@@ -117,6 +126,7 @@ function pickFont(value: string) {
     :model-value="modelValue"
     :options="options"
     :groups="groups"
+    :context-actions="contextActions"
     :is-dark="isDark"
     :mouse-container="mouseContainer"
     :loading="loading"

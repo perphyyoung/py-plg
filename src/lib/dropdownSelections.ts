@@ -119,6 +119,13 @@ export function pushRecentFont(list: readonly string[], family: string): string[
   return [safe, ...list.filter((item) => item !== safe)].slice(0, MAX_RECENT_FONTS);
 }
 
+/** 从最近使用中移除某个字体 */
+export function removeRecentFont(list: readonly string[], family: string): string[] {
+  const safe = sanitizeFontFamily(family);
+  if (!safe) return [...list];
+  return list.filter((item) => item !== safe);
+}
+
 function loadRecentFonts(
   storage: KeyValueStorage,
   key: string,

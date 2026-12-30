@@ -16,12 +16,22 @@ import { filterOptions } from "../lib/filterOptions";
 /** 面板与遮罩的层级：需高于侧边栏等页面内容 */
 const Z_INDEX = 1000;
 
+/** 选项右键菜单动作（如「从最近使用移除」） */
+interface OptionContextAction {
+  label: string;
+  /** 只在该选项满足条件时出现在菜单里；不传则所有选项可用 */
+  available?: (option: string) => boolean;
+  run: (option: string) => void;
+}
+
 const props = withDefaults(
   defineProps<{
     modelValue: string;
     options: string[];
     /** 分组选项（如「最近使用」「其他字体」）；传入时忽略 options，且每个分组分别过滤 */
     groups?: { label: string; options: string[] }[];
+    /** 选项右键菜单动作；不传或当前选项无可用动作时不弹菜单 */
+    contextActions?: OptionContextAction[];
     isDark: boolean;
     /** 玻璃折射参照容器（示例页 stage）；不传用触发器自身 */
     mouseContainer?: HTMLElement;
@@ -44,6 +54,7 @@ const props = withDefaults(
   }>(),
   {
     groups: undefined,
+    contextActions: undefined,
     mouseContainer: undefined,
     placeholder: "",
     searchPlaceholder: "搜索…",
@@ -81,6 +92,83 @@ const panelEl = ref<HTMLElement | null>(null);
 const truncated = ref(false);
 const searchInput = ref<HTMLInputElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
+const menuEl = ref<HTMLElement | null>(null);
+const menu = ref<{ option: string; actions: OptionContextAction[] } | null>(null);
+const menuPos = ref({ left: 0, top: 0 });
+
+function resolveContextActions(option: string): OptionContextAction[] {
+  return (props.contextActions ?? []).filter(
+    (action) => !action.available || action.available(option),
+  );
+}
+
+function closeMenu() {
+  menu.value = null;
+}
+
+async function showContextMenu(
+  option: string,
+  actions: OptionContextAction[],
+  x: number,
+  y: number,
+) {
+  menu.value = { option, actions };
+  menuPos.value = { left: x, top: y };
+  await nextTick();
+  const el = menuEl.value;
+  if (!el) return;
+  const margin = 8;
+  const width = el.offsetWidth + 2;
+  const height = el.offsetHeight + 2;
+  menuPos.value = {
+    left: Math.max(margin, Math.min(x, window.innerWidth - width - margin)),
+    top: Math.max(margin, Math.min(y, window.innerHeight - height - margin)),
+  };
+  el.querySelector<HTMLButtonElement>('[data-part="context-menu-item"]')?.focus();
+}
+
+function handleOptionContextMenu(event: MouseEvent, option: string) {
+  const actions = resolveContextActions(option);
+  if (!actions.length) return;
+  event.preventDefault();
+  void showContextMenu(option, actions, event.clientX, event.clientY);
+}
+
+/// 键盘替代入口：ContextMenu 键或 Shift+F10 在选项旁打开同一菜单
+function handleOptionKeydown(event: KeyboardEvent, option: string) {
+  if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+  const actions = resolveContextActions(option);
+  if (!actions.length) return;
+  event.preventDefault();
+  const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  void showContextMenu(option, actions, rect.left, rect.bottom + 4);
+}
+
+function runContextAction(action: OptionContextAction) {
+  const option = menu.value?.option;
+  closeMenu();
+  if (option !== undefined) action.run(option);
+}
+
+function onMenuKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape" || event.key === "Tab") {
+    event.preventDefault();
+    closeMenu();
+    return;
+  }
+  if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+  event.preventDefault();
+  const items = Array.from(
+    menuEl.value?.querySelectorAll<HTMLButtonElement>('[data-part="context-menu-item"]') ?? [],
+  );
+  if (!items.length) return;
+  const current = items.indexOf(document.activeElement as HTMLButtonElement);
+  const next =
+    event.key === "ArrowDown"
+      ? (current + 1) % items.length
+      : (current - 1 + items.length) % items.length;
+  items[next]?.focus();
+}
 
 const matchedGroups = computed(() => {
   const groups = props.groups ?? [{ label: "", options: props.options }];
@@ -216,6 +304,7 @@ async function openPanel() {
 }
 
 function close() {
+  closeMenu();
   open.value = false;
 }
 
@@ -385,7 +474,7 @@ onBeforeUnmount(() => {
               </LiquidGlassTooltip>
             </div>
             <p v-if="notice" data-part="notice">{{ notice }}</p>
-            <ul ref="listEl" role="listbox" aria-label="选项" data-part="list">
+            <ul ref="listEl" role="listbox" aria-label="选项" data-part="list" @scroll="closeMenu">
               <li v-if="loading" data-part="empty">加载中…</li>
               <template
                 v-for="(group, groupIndex) in visibleGroups"
@@ -402,6 +491,8 @@ onBeforeUnmount(() => {
                     :data-selected="item.opt === modelValue"
                     @mouseenter="activeIndex = item.index"
                     @click="pick(item.opt)"
+                    @contextmenu="handleOptionContextMenu($event, item.opt)"
+                    @keydown="handleOptionKeydown($event, item.opt)"
                   >
                     <span data-part="option-check" aria-hidden="true">{{
                       item.opt === modelValue ? "✓" : ""
@@ -415,6 +506,52 @@ onBeforeUnmount(() => {
           </div>
         </LiquidGlass>
       </div>
+      <template v-if="menu">
+        <div
+          class="fixed inset-0"
+          :style="{ zIndex: Z_INDEX + 1 }"
+          @click="closeMenu"
+          @contextmenu.prevent="closeMenu"
+        />
+        <div data-part="context-menu-anchor">
+          <LiquidGlass
+            :displacement-scale="28"
+            :blur-amount="0.06"
+            :saturation="140"
+            :aberration-intensity="2"
+            :elasticity="0.05"
+            :corner-radius="14"
+            :over-light="!isDark"
+            :mode="GlassMode.standard"
+            padding="0"
+            :style="{
+              position: 'fixed',
+              left: `${menuPos.left}px`,
+              top: `${menuPos.top}px`,
+              zIndex: Z_INDEX + 2,
+            }"
+          >
+            <div
+              ref="menuEl"
+              data-part="context-menu"
+              role="menu"
+              aria-label="选项操作"
+              @keydown="onMenuKeydown"
+            >
+              <button
+                v-for="action in menu.actions"
+                :key="action.label"
+                type="button"
+                data-part="context-menu-item"
+                role="menuitem"
+                @click="runContextAction(action)"
+              >
+                {{ action.label }}
+              </button>
+            </div>
+          </LiquidGlass>
+        </div>
+      </template>
     </Teleport>
   </div>
 </template>
@@ -485,12 +622,15 @@ onBeforeUnmount(() => {
 /* LiquidGlass 的定位/高光层都用 translate(-50%,-50%) 居中在定位点；面板要左上角对齐锚点，
    把这些层统一抵消掉（按钮自身的位移不受影响） */
 [data-part="panel-anchor"] :deep(div),
-[data-part="panel-anchor"] :deep(span) {
+[data-part="panel-anchor"] :deep(span),
+[data-part="context-menu-anchor"] :deep(div),
+[data-part="context-menu-anchor"] :deep(span) {
   transform: none !important;
 }
 
 /* LiquidGlass 本身只有模糊没有底色、阴影也偏重，补上与侧边栏一致的玻璃底色、描边与阴影 */
-[data-part="panel-anchor"] :deep(.glass) {
+[data-part="panel-anchor"] :deep(.glass),
+[data-part="context-menu-anchor"] :deep(.glass) {
   background-color: var(--sidebar-glass-bg);
   border: 1px solid var(--sidebar-glass-border);
   box-shadow: var(--sidebar-glass-shadow) !important;
@@ -674,6 +814,40 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+[data-part="context-menu"] {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  color: var(--color-text-primary);
+  font: 400 0.875rem/1.4 var(--font-sans);
+  text-shadow: var(--glass-text-shadow);
+}
+
+[data-part="context-menu-item"] {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+[data-part="context-menu-item"]:hover,
+[data-part="context-menu-item"]:focus-visible {
+  background: var(--color-hover-bg);
+}
+
+[data-part="context-menu-item"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
 }
 
 [data-part="notice"] {

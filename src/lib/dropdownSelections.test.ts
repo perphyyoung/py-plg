@@ -13,6 +13,7 @@ import {
   loadSearchableDropdownSelected,
   parseRecentFonts,
   pushRecentFont,
+  removeRecentFont,
   saveAllFontFamilySelection,
   saveAllFontRecent,
   saveMonoFontFamilySelection,
@@ -105,6 +106,13 @@ describe("下拉框选择持久化", () => {
       "F3",
       "F4",
     ]);
+  });
+
+  it("从最近使用移除字体：存在项移除、不存在项保持不变、空值保持不变", () => {
+    expect(removeRecentFont(["A", "B"], "A")).toEqual(["B"]);
+    expect(removeRecentFont(["A", "B"], "C")).toEqual(["A", "B"]);
+    expect(removeRecentFont(["A"], "A")).toEqual([]);
+    expect(removeRecentFont(["A"], "  ")).toEqual(["A"]);
   });
 
   it("最近使用字体存取与异常上报", () => {

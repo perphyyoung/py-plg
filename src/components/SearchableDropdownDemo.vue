@@ -9,6 +9,7 @@ import {
   loadMonoFontRecent,
   loadSearchableDropdownSelected,
   pushRecentFont,
+  removeRecentFont,
   saveAllFontFamilySelection,
   saveAllFontRecent,
   saveMonoFontFamilySelection,
@@ -80,6 +81,16 @@ watch(monoFont, (value) => {
   }
 });
 
+function handleRemoveAllRecent(family: string): void {
+  allRecent.value = removeRecentFont(allRecent.value, family);
+  saveAllFontRecent(allRecent.value);
+}
+
+function handleRemoveMonoRecent(family: string): void {
+  monoRecent.value = removeRecentFont(monoRecent.value, family);
+  saveMonoFontRecent(monoRecent.value);
+}
+
 const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛选`);
 const allSampleFontFamily = computed(() => buildFontFamilyValue(allFont.value));
 const monoSampleFontFamily = computed(() => buildMonoFontFamilyValue(monoFont.value));
@@ -126,6 +137,7 @@ const monoSampleFontFamily = computed(() => buildMonoFontFamilyValue(monoFont.va
               :is-dark="isDark"
               :mouse-container="allPanelRef"
               :recent="allRecent"
+              @remove-recent="handleRemoveAllRecent"
             />
           </div>
         </div>
@@ -140,6 +152,7 @@ const monoSampleFontFamily = computed(() => buildMonoFontFamilyValue(monoFont.va
               :mouse-container="monoPanelRef"
               :recent="monoRecent"
               mono-only
+              @remove-recent="handleRemoveMonoRecent"
             />
           </div>
         </div>

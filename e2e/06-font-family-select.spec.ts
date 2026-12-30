@@ -232,3 +232,54 @@ test("最近使用分组排在最前且打开时默认选中第一项", async ({
   await page.keyboard.press("Escape");
   await expect(listbox).toBeHidden();
 });
+
+test("最近使用字体右键可移除且重启后保持移除", async ({ slot }) => {
+  let { page } = slot;
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const region = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const allPanel = region.getByRole("group", { name: "全部字体家族", exact: true });
+  await allPanel.getByRole("button", { name: "Arial", exact: true }).click();
+
+  const listbox = page.getByRole("listbox", { name: "选项", exact: true });
+  await expect(page.getByText("最近使用", { exact: true })).toBeVisible();
+  const yahei = listbox.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true });
+
+  await yahei.click({ button: "right" });
+  const removeItem = page.getByRole("menuitem", { name: "从最近使用移除", exact: true });
+  await expect(removeItem).toBeVisible();
+  await removeItem.click();
+  await expect(removeItem).toBeHidden();
+  await expect(listbox).toBeVisible();
+  await expect(page.getByText("最近使用", { exact: true })).toBeVisible();
+  await expect(yahei).toHaveCount(1);
+
+  // 已不在最近使用：再次右键不出现移除菜单
+  await yahei.click({ button: "right" });
+  await expect(removeItem).toBeHidden();
+
+  await page.getByRole("textbox", { name: "搜索选项", exact: true }).focus();
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+
+  await slot.relaunch();
+  page = slot.page;
+  const nextNav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nextNav.getByRole("button", { name: "下拉框", exact: true }).click();
+  const nextRegion = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const nextAll = nextRegion.getByRole("group", { name: "全部字体家族", exact: true });
+  await nextAll.getByRole("button", { name: "Arial", exact: true }).click();
+  await expect(page.getByText("最近使用", { exact: true })).toBeVisible();
+  const nextYahei = page
+    .getByRole("listbox", { name: "选项", exact: true })
+    .getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true });
+  await nextYahei.click({ button: "right" });
+  await expect(page.getByRole("menuitem", { name: "从最近使用移除", exact: true })).toBeHidden();
+});
