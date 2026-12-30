@@ -14,7 +14,10 @@ const FONT_FAMILY_MAX_LEN = 64;
 export const DEFAULT_FONT_STACK =
   'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Microsoft YaHei", "PingFang SC", sans-serif';
 
-/** 回退候选：无法枚举本机字体时至少给出常用中文字体 */
+/** 等宽默认字体栈：未设置等宽字体家族时的回退 */
+export const DEFAULT_MONO_FONT_STACK = '"Monaco", "Menlo", "Consolas", "Courier New", monospace';
+
+/** 回退候选：无法枚举本机字体时至少给出常用中英文与等宽字体 */
 export const FALLBACK_FONT_FAMILIES = [
   "Microsoft YaHei",
   "Microsoft YaHei UI",
@@ -23,6 +26,11 @@ export const FALLBACK_FONT_FAMILIES = [
   "KaiTi",
   "Segoe UI",
   "Arial",
+  "Consolas",
+  "Courier New",
+  "Cascadia Code",
+  "JetBrains Mono",
+  "Fira Code",
 ];
 
 /**
@@ -39,6 +47,12 @@ export function sanitizeFontFamily(name: string): string {
 export function buildFontFamilyValue(family: string): string {
   const safe = sanitizeFontFamily(family);
   return safe ? `"${safe}", ${DEFAULT_FONT_STACK}` : DEFAULT_FONT_STACK;
+}
+
+/** 拼出等宽 CSS font-family 值：用户等宽字体在前，等宽默认栈兜底 */
+export function buildMonoFontFamilyValue(family: string): string {
+  const safe = sanitizeFontFamily(family);
+  return safe ? `"${safe}", ${DEFAULT_MONO_FONT_STACK}` : DEFAULT_MONO_FONT_STACK;
 }
 
 /** 显示名：有中文映射 → `中文名 (English)`，否则原样 */
@@ -85,13 +99,6 @@ export function filterFontFamilies(
 
 export type FontListStatus = "ok" | "unsupported" | "unreadable";
 
-export interface SystemFontsResult {
-  families: string[];
-  status: FontListStatus;
-  /** 失败原因摘要（status 非 ok 时给出）：用于提示与日志排查 */
-  detail: string;
-}
-
 interface LocalFont {
   family: string;
 }
@@ -110,32 +117,92 @@ function normalizeFontList(list: LocalFont[]): string[] {
   return [...families].toSorted((a, b) => a.localeCompare(b, "zh"));
 }
 
-async function fallbackResult(detail: string): Promise<SystemFontsResult> {
-  return {
-    families: [...FALLBACK_FONT_FAMILIES],
-    status: "unreadable",
-    detail: `${detail}；权限状态=${await fontPermissionState()}`,
-  };
+/** 等宽字体家族名特征词：命中即判等宽，不依赖渲染 */
+const MONO_KEYWORDS = [
+  "Mono",
+  "Menlo",
+  "Consolas",
+  "Courier",
+  "Code",
+  "Console",
+  "JetBrains",
+  "Fira",
+  "Cascadia",
+  "Term",
+];
+
+const monoCache = new Map<string, boolean>();
+
+/**
+ * 等宽判定（移植自 chat-manager）：名称关键词命中直接判等宽；否则预加载字体后
+ * canvas 采样 i/W/0/l 宽度，全部相等才判等宽（官方无 API，FontFaceSet.check 不可用）。
+ */
+export async function isMonoFamily(family: string): Promise<boolean> {
+  if (MONO_KEYWORDS.some((keyword) => family.includes(keyword))) return true;
+  const cached = monoCache.get(family);
+  if (cached !== undefined) return cached;
+  await document.fonts.load(`16px "${family}"`).catch(() => undefined);
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return false;
+  ctx.font = `16px "${family}"`;
+  const widths = ["i", "W", "0", "l"].map((char) => ctx.measureText(char).width);
+  const mono = widths.every((width) => width === widths[0]);
+  monoCache.set(family, mono);
+  return mono;
 }
 
-/** 读取本机字体家族名；失败时返回回退候选表并说明原因 */
-export async function loadSystemFonts(): Promise<SystemFontsResult> {
+export interface FontListData {
+  /** 全部候选 family 名（枚举成功为字母序，回退为候选表顺序） */
+  families: string[];
+  /** 与 families 逐项对齐：是否等宽 */
+  monoFlags: boolean[];
+  status: FontListStatus;
+  /** 失败原因摘要（status 非 ok 时给出）：用于提示与日志排查 */
+  detail: string;
+}
+
+async function buildFontList(): Promise<FontListData> {
+  let families: string[];
+  let status: FontListStatus;
+  let detail: string;
+
   const w = globalThis.window as FontAwareWindow | undefined;
   if (!w?.queryLocalFonts) {
-    return {
-      families: [...FALLBACK_FONT_FAMILIES],
-      status: "unsupported",
-      detail: "window.queryLocalFonts 不存在",
-    };
+    families = [...FALLBACK_FONT_FAMILIES];
+    status = "unsupported";
+    detail = "window.queryLocalFonts 不存在";
+  } else {
+    try {
+      const list = normalizeFontList(await w.queryLocalFonts());
+      if (list.length) {
+        families = list;
+        status = "ok";
+        detail = "";
+      } else {
+        families = [...FALLBACK_FONT_FAMILIES];
+        status = "unreadable";
+        detail = `枚举到 0 个字体家族；权限状态=${await fontPermissionState()}`;
+      }
+    } catch (e) {
+      const err = e as { name?: string; message?: string };
+      families = [...FALLBACK_FONT_FAMILIES];
+      status = "unreadable";
+      detail = `${err?.name ?? "Error"}: ${err?.message ?? String(e)}；权限状态=${await fontPermissionState()}`;
+    }
   }
-  try {
-    const families = normalizeFontList(await w.queryLocalFonts());
-    if (families.length) return { families, status: "ok", detail: "" };
-    return fallbackResult("枚举到 0 个字体家族");
-  } catch (e) {
-    const err = e as { name?: string; message?: string };
-    return fallbackResult(`${err?.name ?? "Error"}: ${err?.message ?? String(e)}`);
-  }
+
+  // 并行判定等宽性（含字体预加载），与 families 顺序逐项对齐
+  const monoFlags = await Promise.all(families.map((family) => isMonoFamily(family)));
+  return { families, monoFlags, status, detail };
+}
+
+let fontListPromise: Promise<FontListData> | null = null;
+
+/** 加载本机字体列表（单例）：两个子面板共享同一次枚举与授权，必须由用户手势触发 */
+export function loadFontList(): Promise<FontListData> {
+  fontListPromise ??= buildFontList();
+  return fontListPromise;
 }
 
 /** 查询 local-fonts 权限状态；Permissions API 不支持该名字时返回失败原因（仅用于排查） */

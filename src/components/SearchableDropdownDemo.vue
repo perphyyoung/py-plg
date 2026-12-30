@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import FontFamilySelect from "./FontFamilySelect.vue";
 import SearchableDropdown from "./SearchableDropdown.vue";
-import { buildFontFamilyValue } from "../lib/font";
+import { buildFontFamilyValue, buildMonoFontFamilyValue } from "../lib/font";
 
 defineProps<{
   isDark: boolean;
@@ -22,13 +22,34 @@ const OPTIONS = [
   "International Business Machines Corporation 国际商业机器公司",
 ];
 
+const SAMPLE_LINES = [
+  "字体示例 Font Sample 123",
+  "可搜索下拉框 Searchable dropdown",
+  "中英文混合排版 Mixed Chinese & English Text",
+  "The quick brown fox jumps over the lazy dog",
+  "等宽字体等宽字体 Monospace 1lI0O",
+  "0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  'const fontFamily = "Microsoft YaHei";',
+  "支持中英文名搜索与一键清除当前筛选",
+  "Liquid Glass 材质与字体家族选择示例",
+  "思源黑体 / 苹方 / 微软雅黑 / 楷体",
+  "Line height and letter spacing sample text",
+  "示例文字随对应下拉框的字体家族即时变化",
+  "重复填充 Repeat fill to cover the panel area",
+  "第二行填充 Additional line 456789",
+  "字体家族 Font family 选择演示",
+];
+
 const stageRef = ref<HTMLElement>();
-const fontStageRef = ref<HTMLElement>();
+const allPanelRef = ref<HTMLElement>();
+const monoPanelRef = ref<HTMLElement>();
 const selected = ref("");
-const selectedFont = ref("");
+const allFont = ref("");
+const monoFont = ref("");
 
 const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛选`);
-const sampleFontFamily = computed(() => buildFontFamilyValue(selectedFont.value));
+const allSampleFontFamily = computed(() => buildFontFamilyValue(allFont.value));
+const monoSampleFontFamily = computed(() => buildMonoFontFamilyValue(monoFont.value));
 </script>
 
 <template>
@@ -59,17 +80,30 @@ const sampleFontFamily = computed(() => buildFontFamilyValue(selectedFont.value)
         <h2 id="font-family-select-title" data-part="title">
           2. 字体家族选择下拉框（Font family select dropdown）
         </h2>
-        <p data-part="desc">按中文名或英文族名搜索本机字体，选中后应用到右侧示例文字。</p>
+        <p data-part="desc">左右两个子面板分别选择全部字体与等宽字体，示例文字受各自下拉框控制。</p>
       </header>
-      <div ref="fontStageRef" data-part="stage" data-layout="row">
-        <FontFamilySelect
-          v-model="selectedFont"
-          :is-dark="isDark"
-          :mouse-container="fontStageRef"
-        />
-        <p data-part="font-sample" :style="{ fontFamily: sampleFontFamily }">
-          字体示例 Font Sample 123
-        </p>
+      <div data-part="stage" data-layout="panels">
+        <div ref="allPanelRef" data-part="font-panel" role="group" aria-label="全部字体家族">
+          <p data-part="panel-text" :style="{ fontFamily: allSampleFontFamily }">
+            <span v-for="line in SAMPLE_LINES" :key="line" data-part="sample-line">{{ line }}</span>
+          </p>
+          <div data-part="panel-control">
+            <FontFamilySelect v-model="allFont" :is-dark="isDark" :mouse-container="allPanelRef" />
+          </div>
+        </div>
+        <div ref="monoPanelRef" data-part="font-panel" role="group" aria-label="等宽字体">
+          <p data-part="panel-text" :style="{ fontFamily: monoSampleFontFamily }">
+            <span v-for="line in SAMPLE_LINES" :key="line" data-part="sample-line">{{ line }}</span>
+          </p>
+          <div data-part="panel-control">
+            <FontFamilySelect
+              v-model="monoFont"
+              :is-dark="isDark"
+              :mouse-container="monoPanelRef"
+              mono-only
+            />
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -119,16 +153,58 @@ const sampleFontFamily = computed(() => buildFontFamilyValue(selectedFont.value)
   background: var(--stage-dropdown-bg);
 }
 
-[data-part="stage"][data-layout="row"] {
-  gap: 24px;
+[data-part="stage"][data-layout="panels"] {
+  align-items: stretch;
+  gap: 16px;
 }
 
-[data-part="font-sample"] {
+[data-part="font-panel"] {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 360px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+[data-part="panel-text"] {
+  position: absolute;
+  inset: 0;
   margin: 0;
-  max-width: 420px;
+  padding: 16px 24px 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
   color: var(--color-text-primary);
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.7;
   text-shadow: var(--glass-text-shadow);
+}
+
+[data-part="panel-text"]::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-part="panel-text"]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+[data-part="panel-text"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-part="sample-line"] {
+  display: block;
+  overflow-wrap: break-word;
+}
+
+[data-part="panel-control"] {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
 }
 </style>

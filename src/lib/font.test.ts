@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import template from "../assets/font-family-map-template.toml?raw";
 import {
   DEFAULT_FONT_STACK,
+  DEFAULT_MONO_FONT_STACK,
   buildFontFamilyValue,
+  buildMonoFontFamilyValue,
   displayFontFamily,
   filterFontFamilies,
+  isMonoFamily,
   parseFontFamilyMap,
   sanitizeFontFamily,
 } from "./font";
@@ -33,6 +36,17 @@ describe("字体家族工具函数", () => {
   it("buildFontFamilyValue 拼上默认栈兜底", () => {
     expect(buildFontFamilyValue("KaiTi")).toBe(`"KaiTi", ${DEFAULT_FONT_STACK}`);
     expect(buildFontFamilyValue("")).toBe(DEFAULT_FONT_STACK);
+  });
+
+  it("buildMonoFontFamilyValue 拼上等宽默认栈兜底", () => {
+    expect(buildMonoFontFamilyValue("Consolas")).toBe(`"Consolas", ${DEFAULT_MONO_FONT_STACK}`);
+    expect(buildMonoFontFamilyValue("")).toBe(DEFAULT_MONO_FONT_STACK);
+  });
+
+  it("isMonoFamily 名称特征词命中即判等宽", async () => {
+    await expect(isMonoFamily("Consolas")).resolves.toBe(true);
+    await expect(isMonoFamily("LXGW WenKai Mono")).resolves.toBe(true);
+    await expect(isMonoFamily("Cascadia Code")).resolves.toBe(true);
   });
 
   it("displayFontFamily 有映射时显示 中文名 (English)", () => {

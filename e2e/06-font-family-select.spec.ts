@@ -1,6 +1,6 @@
 import { test, expect } from "./fixtures";
 
-test("字体家族下拉框支持中文名搜索并应用到示例文字", async ({ slot }) => {
+test("全部字体家族面板支持中文名搜索并应用到示例文字", async ({ slot }) => {
   const { page } = slot;
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
   await nav.getByRole("button", { name: "下拉框", exact: true }).click();
@@ -9,11 +9,18 @@ test("字体家族下拉框支持中文名搜索并应用到示例文字", async
     name: "2. 字体家族选择下拉框（Font family select dropdown）",
     exact: true,
   });
-  const sample = region.getByText("字体示例 Font Sample 123", { exact: true });
+  const allPanel = region.getByRole("group", { name: "全部字体家族", exact: true });
+  const sample = allPanel.getByText("字体示例 Font Sample 123", { exact: true });
   await expect(sample).toBeVisible();
   await expect(sample).not.toHaveCSS("font-family", /^"Microsoft YaHei"/);
 
-  const trigger = region.getByRole("button", { name: "默认（系统字体栈）", exact: true });
+  const lastLine = allPanel.getByText("字体家族 Font family 选择演示", { exact: true });
+  await expect(lastLine).not.toBeInViewport();
+  await allPanel.hover();
+  await page.mouse.wheel(0, 800);
+  await expect(lastLine).toBeInViewport();
+
+  const trigger = allPanel.getByRole("button", { name: "默认（系统字体栈）", exact: true });
   await trigger.click();
 
   const search = page.getByRole("textbox", { name: "搜索选项", exact: true });
@@ -24,17 +31,61 @@ test("字体家族下拉框支持中文名搜索并应用到示例文字", async
   await expect(listbox).toBeHidden();
 
   await expect(
-    region.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }),
+    allPanel.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }),
   ).toBeVisible();
   await expect(sample).toHaveCSS("font-family", /^"Microsoft YaHei"/);
 
-  await region.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }).click();
+  await allPanel.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }).click();
   await expect(
     page.getByText("当前筛选：微软雅黑 (Microsoft YaHei)", { exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "清除筛选", exact: true }).click();
   await expect(trigger).toBeVisible();
   await expect(sample).not.toHaveCSS("font-family", /^"Microsoft YaHei"/);
+
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
+});
+
+test("等宽字体面板只列等宽字体并应用到示例文字", async ({ slot }) => {
+  const { page } = slot;
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const region = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const monoPanel = region.getByRole("group", { name: "等宽字体", exact: true });
+  const allPanel = region.getByRole("group", { name: "全部字体家族", exact: true });
+  const sample = monoPanel.getByText("字体示例 Font Sample 123", { exact: true });
+  await expect(sample).not.toHaveCSS("font-family", /^"?Consolas/);
+
+  const trigger = monoPanel.getByRole("button", { name: "默认（等宽字体栈）", exact: true });
+  await trigger.click();
+
+  const search = page.getByRole("textbox", { name: "搜索选项", exact: true });
+  await expect(search).toBeFocused();
+  const listbox = page.getByRole("listbox", { name: "选项", exact: true });
+  await search.fill("雅黑");
+  await expect(listbox.getByText("没有匹配的字体家族", { exact: true })).toBeVisible();
+
+  await search.fill("Consolas");
+  await listbox.getByRole("button", { name: "Consolas", exact: true }).click();
+  await expect(listbox).toBeHidden();
+
+  await expect(monoPanel.getByRole("button", { name: "Consolas", exact: true })).toBeVisible();
+  await expect(sample).toHaveCSS("font-family", /^"?Consolas/);
+  await expect(allPanel.getByText("字体示例 Font Sample 123", { exact: true })).not.toHaveCSS(
+    "font-family",
+    /^"?Consolas/,
+  );
+
+  await monoPanel.getByRole("button", { name: "Consolas", exact: true }).click();
+  await expect(page.getByText("当前筛选：Consolas", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "清除筛选", exact: true }).click();
+  await expect(trigger).toBeVisible();
+  await expect(sample).not.toHaveCSS("font-family", /^"?Consolas/);
 
   await page.keyboard.press("Escape");
   await expect(listbox).toBeHidden();
