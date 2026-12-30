@@ -90,3 +90,73 @@ test("等宽字体面板只列等宽字体并应用到示例文字", async ({ sl
   await page.keyboard.press("Escape");
   await expect(listbox).toBeHidden();
 });
+
+test("三个下拉框的选择重启后恢复", async ({ slot }) => {
+  let { page } = slot;
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const searchableRegion = page.getByRole("region", {
+    name: "1. 可搜索下拉框（Searchable dropdown）",
+    exact: true,
+  });
+  await searchableRegion.getByRole("button", { name: "请选择", exact: true }).click();
+  await page
+    .getByRole("listbox", { name: "选项", exact: true })
+    .getByRole("button", { name: "Apple 苹果", exact: true })
+    .click();
+
+  const fontRegion = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const allPanel = fontRegion.getByRole("group", { name: "全部字体家族", exact: true });
+  await allPanel.getByRole("button", { name: "默认（系统字体栈）", exact: true }).click();
+  const search = page.getByRole("textbox", { name: "搜索选项", exact: true });
+  await search.fill("雅黑");
+  await page
+    .getByRole("listbox", { name: "选项", exact: true })
+    .getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true })
+    .click();
+
+  const monoPanel = fontRegion.getByRole("group", { name: "等宽字体", exact: true });
+  await monoPanel.getByRole("button", { name: "默认（等宽字体栈）", exact: true }).click();
+  await search.fill("Consolas");
+  await page
+    .getByRole("listbox", { name: "选项", exact: true })
+    .getByRole("button", { name: "Consolas", exact: true })
+    .click();
+
+  await slot.relaunch();
+  page = slot.page;
+  const nextNav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nextNav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const nextSearchable = page.getByRole("region", {
+    name: "1. 可搜索下拉框（Searchable dropdown）",
+    exact: true,
+  });
+  await expect(
+    nextSearchable.getByRole("button", { name: "Apple 苹果", exact: true }),
+  ).toBeVisible();
+
+  const nextFont = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const nextAll = nextFont.getByRole("group", { name: "全部字体家族", exact: true });
+  await expect(
+    nextAll.getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true }),
+  ).toBeVisible();
+  await expect(nextAll.getByText("字体示例 Font Sample 123", { exact: true })).toHaveCSS(
+    "font-family",
+    /^"Microsoft YaHei"/,
+  );
+
+  const nextMono = nextFont.getByRole("group", { name: "等宽字体", exact: true });
+  await expect(nextMono.getByRole("button", { name: "Consolas", exact: true })).toBeVisible();
+  await expect(nextMono.getByText("字体示例 Font Sample 123", { exact: true })).toHaveCSS(
+    "font-family",
+    /^"?Consolas/,
+  );
+});

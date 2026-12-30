@@ -1,12 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import FontFamilySelect from "./FontFamilySelect.vue";
 import SearchableDropdown from "./SearchableDropdown.vue";
+import {
+  loadAllFontFamilySelection,
+  loadMonoFontFamilySelection,
+  loadSearchableDropdownSelected,
+  saveAllFontFamilySelection,
+  saveMonoFontFamilySelection,
+  saveSearchableDropdownSelected,
+} from "../lib/dropdownSelections";
 import { buildFontFamilyValue, buildMonoFontFamilyValue } from "../lib/font";
 
 defineProps<{
   isDark: boolean;
 }>();
+
+function reportStorageError(message: string): void {
+  void window.api.log("warn", message);
+}
 
 const OPTIONS = [
   "Apple 苹果",
@@ -43,9 +55,21 @@ const SAMPLE_LINES = [
 const stageRef = ref<HTMLElement>();
 const allPanelRef = ref<HTMLElement>();
 const monoPanelRef = ref<HTMLElement>();
-const selected = ref("");
-const allFont = ref("");
-const monoFont = ref("");
+const selected = ref(
+  loadSearchableDropdownSelected(window.localStorage, OPTIONS, reportStorageError),
+);
+const allFont = ref(loadAllFontFamilySelection(window.localStorage, reportStorageError));
+const monoFont = ref(loadMonoFontFamilySelection(window.localStorage, reportStorageError));
+
+watch(selected, (value) => {
+  saveSearchableDropdownSelected(window.localStorage, value, reportStorageError);
+});
+watch(allFont, (value) => {
+  saveAllFontFamilySelection(window.localStorage, value, reportStorageError);
+});
+watch(monoFont, (value) => {
+  saveMonoFontFamilySelection(window.localStorage, value, reportStorageError);
+});
 
 const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛选`);
 const allSampleFontFamily = computed(() => buildFontFamilyValue(allFont.value));
