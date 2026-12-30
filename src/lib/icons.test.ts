@@ -10,6 +10,11 @@ describe("常用图标注册表", () => {
     }
   });
 
+  it("按码点升序排列", () => {
+    const codePoints = SYMBOL_ICONS.map((icon) => icon.codePoint);
+    expect(codePoints).toEqual(codePoints.toSorted());
+  });
+
   it("glyph 与码点一致且字段完整", () => {
     for (const icon of SYMBOL_ICONS) {
       expect(icon.glyph).toBe(String.fromCodePoint(parseInt(icon.codePoint, 16)));
