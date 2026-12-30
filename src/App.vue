@@ -2,6 +2,7 @@
 import { onMounted, ref, watchEffect } from "vue";
 import CommonIconsDemo from "./components/CommonIconsDemo.vue";
 import LogoutButtonDemo from "./components/LogoutButtonDemo.vue";
+import SearchableDropdownDemo from "./components/SearchableDropdownDemo.vue";
 import ShowcaseSidebar from "./components/ShowcaseSidebar.vue";
 import UserInfoCardDemo from "./components/UserInfoCardDemo.vue";
 import { useTheme } from "./composables/use-theme";
@@ -45,7 +46,8 @@ onMounted(() => {
     <main data-part="showcase" aria-label="组件展示">
       <CommonIconsDemo v-if="selectedId === 'common-icons'" :is-dark="isDark" />
       <UserInfoCardDemo v-else-if="selectedId === 'user-info-card'" :is-dark="isDark" />
-      <LogoutButtonDemo v-else :is-dark="isDark" />
+      <LogoutButtonDemo v-else-if="selectedId === 'logout-button'" :is-dark="isDark" />
+      <SearchableDropdownDemo v-else />
     </main>
   </div>
 </template>

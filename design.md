@@ -23,6 +23,7 @@
 
 - 每个示例展示块自带本地渐变背景（浅 / 深各一套，固定高度 360px，不用紫色系），不使用外链图片。
 - 常用图标页：stage 使用 `--stage-icons-bg`，居中网格排列；每个图标是一块 Liquid Glass 方形卡片（`cornerRadius=24`，仅承载 48×48 固定盒的 SF Symbols 字形，白色 + 轻微阴影，`role="img"` + `aria-label`），码点等非图标信息放在玻璃卡片外侧下方（0.75rem）；字形固定盒尺寸避免字体加载前后测量漂移；图标多时网格换行，玻璃实例过多时改用普通容器。
+- 下拉框页：侧边栏列表项名为「下拉框」，右侧说明中出现「可搜索下拉框」；stage 使用 `--stage-dropdown-bg`，居中放置可搜索下拉框示例（搜索过滤 + 清除当前筛选），初版沿用移植自 paim 的深灰面板样式，后续再改 Liquid Glass 风格。
 - 展示区头部只保留组件名与一句用途说明，不加材质标签或 eyebrow；描述只写组件做什么，不重复材质。
 - `LiquidGlass` 的 `overLight` 按当前主题取值：浅色主题为 `true`，深色主题为 `false`。
 - 交互反馈用小号 Liquid Glass 胶囊（`padding="6px 14px"`、`cornerRadius=999`、`role="status"` + `aria-live="polite"`），反馈槽固定高度 32px 避免布局跳动，不用 Modal / Alert。

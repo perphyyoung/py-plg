@@ -1,4 +1,8 @@
-export type ShowcaseId = "common-icons" | "user-info-card" | "logout-button";
+export type ShowcaseId =
+  | "common-icons"
+  | "user-info-card"
+  | "logout-button"
+  | "searchable-dropdown";
 
 export interface ShowcaseItem {
   id: ShowcaseId;
@@ -21,6 +25,11 @@ export const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
     id: "logout-button",
     title: "按钮",
     description: "点击后给出操作反馈，展示悬停与按压状态。",
+  },
+  {
+    id: "searchable-dropdown",
+    title: "下拉框",
+    description: "可搜索下拉框：支持按关键字筛选选项，并可一键清除当前筛选。",
   },
 ];
 
