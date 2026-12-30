@@ -5,7 +5,10 @@ test("展开下拉框后可搜索并清除搜索词", async ({ slot }) => {
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
   await nav.getByRole("button", { name: "下拉框", exact: true }).click();
 
-  const region = page.getByRole("region", { name: "下拉框", exact: true });
+  const region = page.getByRole("region", {
+    name: "1. 可搜索下拉框（Searchable dropdown）",
+    exact: true,
+  });
   const trigger = region.getByRole("button", { name: "请选择", exact: true });
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await trigger.hover();
@@ -43,7 +46,10 @@ test("触发器文本被截断时悬停才显示完整提示", async ({ slot }) 
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
   await nav.getByRole("button", { name: "下拉框", exact: true }).click();
 
-  const region = page.getByRole("region", { name: "下拉框", exact: true });
+  const region = page.getByRole("region", {
+    name: "1. 可搜索下拉框（Searchable dropdown）",
+    exact: true,
+  });
   await region.getByRole("button", { name: "请选择", exact: true }).click();
   const listbox = page.getByRole("listbox", { name: "选项", exact: true });
   await listbox.getByRole("button", { name: longOption, exact: true }).click();
@@ -65,7 +71,10 @@ test("搜索词与当前筛选同时存在时两个清除按钮各自生效", as
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
   await nav.getByRole("button", { name: "下拉框", exact: true }).click();
 
-  const region = page.getByRole("region", { name: "下拉框", exact: true });
+  const region = page.getByRole("region", {
+    name: "1. 可搜索下拉框（Searchable dropdown）",
+    exact: true,
+  });
   await region.getByRole("button", { name: "请选择", exact: true }).click();
 
   const listbox = page.getByRole("listbox", { name: "选项", exact: true });
@@ -99,7 +108,10 @@ test("选中后可一键清除当前筛选", async ({ slot }) => {
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
   await nav.getByRole("button", { name: "下拉框", exact: true }).click();
 
-  const region = page.getByRole("region", { name: "下拉框", exact: true });
+  const region = page.getByRole("region", {
+    name: "1. 可搜索下拉框（Searchable dropdown）",
+    exact: true,
+  });
   await region.getByRole("button", { name: "请选择", exact: true }).click();
 
   const listbox = page.getByRole("listbox", { name: "选项", exact: true });

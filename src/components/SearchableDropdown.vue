@@ -26,6 +26,13 @@ const props = withDefaults(
     placeholder?: string;
     searchPlaceholder?: string;
     emptyText?: string;
+    loading?: boolean;
+    /** 固定提示条（如字体读取失败回退常用字体），不随列表滚动 */
+    notice?: string;
+    /** 自定义过滤（字体需要中英文同时匹配）；不传用 filterOptions */
+    filter?: (options: string[], query: string) => string[];
+    /** 选项显示文本（默认原值）；字体用它显示中文名 */
+    display?: (value: string) => string;
     /** 面板宽度；不传则跟随触发器宽度 */
     panelWidth?: number;
     /** 面板对齐：left（默认）或 right */
@@ -38,6 +45,10 @@ const props = withDefaults(
     placeholder: "",
     searchPlaceholder: "搜索…",
     emptyText: "没有匹配项",
+    loading: false,
+    notice: "",
+    filter: undefined,
+    display: undefined,
     panelWidth: undefined,
     align: "left",
     maxVisible: 200,
@@ -46,20 +57,29 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: "update:modelValue", v: string): void;
+  (e: "open"): void;
 }>();
 
 const open = ref(false);
 const keyword = ref("");
 const activeIndex = ref(0);
-const anchor = ref<{ left: number; right: number; top: number; width: number } | null>(null);
+const anchor = ref<{
+  left: number;
+  right: number;
+  triggerTop: number;
+  bottom: number;
+  width: number;
+  top: number;
+} | null>(null);
 const trigger = ref<HTMLElement | null>(null);
 const labelEl = ref<HTMLElement | null>(null);
+const panelEl = ref<HTMLElement | null>(null);
 /** 触发器文本被省略号截断时为 true：此时才显示完整文本提示 */
 const truncated = ref(false);
 const searchInput = ref<HTMLInputElement | null>(null);
 const listEl = ref<HTMLElement | null>(null);
 
-const matched = computed(() => filterOptions(props.options, keyword.value));
+const matched = computed(() => (props.filter ?? filterOptions)(props.options, keyword.value));
 
 /// 只渲染 maxVisible 项，但保证当前选中项在窗口内
 const visible = computed(() => {
@@ -74,7 +94,10 @@ const visible = computed(() => {
   return list.slice(start, start + props.maxVisible);
 });
 
-const displayText = computed(() => props.modelValue || props.placeholder || "请选择");
+const displayValue = computed(() => props.display ?? ((v: string) => v));
+const displayText = computed(() =>
+  props.modelValue ? displayValue.value(props.modelValue) : props.placeholder || "请选择",
+);
 const panelWidth = computed(() => props.panelWidth ?? anchor.value?.width ?? 240);
 const panelLeft = computed(() => {
   const a = anchor.value;
@@ -96,12 +119,29 @@ watch(keyword, async () => {
   if (listEl.value) listEl.value.scrollTop = 0;
 });
 
-// 展开时选项可能异步变化：更新后再滚动到选中项
+// 面板展开后按实际高度调整位置：下方放不下且上方空间够时翻到触发器上方，避免超出视口
+async function updatePlacement() {
+  await nextTick();
+  const a = anchor.value;
+  if (!open.value || !a) return;
+  const gap = 6;
+  const margin = 8;
+  const panelHeight = (panelEl.value?.offsetHeight ?? 0) + 2;
+  let top = a.bottom + gap;
+  if (panelHeight > 0 && top + panelHeight > window.innerHeight - margin) {
+    const above = a.triggerTop - gap - panelHeight;
+    if (above >= margin) top = above;
+  }
+  if (top !== a.top) anchor.value = { ...a, top };
+}
+
+// 展开时选项可能异步变化（含面板高度变化）：重新定位并滚动到选中项
 watch(
-  () => [props.options.length, open.value] as const,
-  async ([len, isOpen]) => {
-    if (!isOpen || len === 0) return;
-    await nextTick();
+  () => [props.options.length, props.loading, open.value] as const,
+  async ([len, loading, isOpen]) => {
+    if (!isOpen) return;
+    await updatePlacement();
+    if (loading || len === 0) return;
     scrollToSelected();
   },
 );
@@ -117,13 +157,17 @@ async function openPanel() {
   anchor.value = {
     left: rect.left,
     right: window.innerWidth - rect.right,
-    top: rect.bottom + 6,
+    triggerTop: rect.top,
+    bottom: rect.bottom,
     width: rect.width,
+    top: rect.bottom + 6,
   };
   open.value = true;
   keyword.value = "";
   activeIndex.value = 0;
+  emit("open");
   await nextTick();
+  await updatePlacement();
   searchInput.value?.focus();
   scrollToSelected();
 }
@@ -257,7 +301,7 @@ onBeforeUnmount(() => {
             zIndex: Z_INDEX,
           }"
         >
-          <div data-part="panel" :style="{ width: `${panelWidth}px` }">
+          <div ref="panelEl" data-part="panel" :style="{ width: `${panelWidth}px` }">
             <div data-part="search">
               <div data-part="search-field">
                 <input
@@ -265,6 +309,7 @@ onBeforeUnmount(() => {
                   v-model="keyword"
                   type="text"
                   data-part="search-input"
+                  aria-label="搜索选项"
                   :placeholder="searchPlaceholder"
                   @keydown="onKeydown"
                 />
@@ -284,7 +329,7 @@ onBeforeUnmount(() => {
             </div>
             <!-- 固定顶部：清除已选值（与清搜索词分开） -->
             <div v-if="modelValue" data-part="filter-row">
-              <span data-part="filter-text">当前筛选：{{ modelValue }}</span>
+              <span data-part="filter-text">当前筛选：{{ displayValue(modelValue) }}</span>
               <LiquidGlassTooltip label="清除筛选" :is-dark="isDark" :z-index="Z_INDEX + 1">
                 <button
                   type="button"
@@ -296,7 +341,9 @@ onBeforeUnmount(() => {
                 </button>
               </LiquidGlassTooltip>
             </div>
+            <p v-if="notice" data-part="notice">{{ notice }}</p>
             <ul ref="listEl" role="listbox" aria-label="选项" data-part="list">
+              <li v-if="loading" data-part="empty">加载中…</li>
               <li v-for="(opt, i) in visible" :key="opt">
                 <button
                   type="button"
@@ -309,10 +356,10 @@ onBeforeUnmount(() => {
                   <span data-part="option-check" aria-hidden="true">{{
                     opt === modelValue ? "✓" : ""
                   }}</span>
-                  <span data-part="option-label">{{ opt }}</span>
+                  <span data-part="option-label">{{ displayValue(opt) }}</span>
                 </button>
               </li>
-              <li v-if="matched.length === 0" data-part="empty">{{ emptyText }}</li>
+              <li v-if="!loading && matched.length === 0" data-part="empty">{{ emptyText }}</li>
             </ul>
           </div>
         </LiquidGlass>
@@ -568,6 +615,15 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+[data-part="notice"] {
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
 }
 
 [data-part="empty"] {
