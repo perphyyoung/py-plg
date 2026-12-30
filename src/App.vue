@@ -47,7 +47,7 @@ onMounted(() => {
       <CommonIconsDemo v-if="selectedId === 'common-icons'" :is-dark="isDark" />
       <UserInfoCardDemo v-else-if="selectedId === 'user-info-card'" :is-dark="isDark" />
       <LogoutButtonDemo v-else-if="selectedId === 'logout-button'" :is-dark="isDark" />
-      <SearchableDropdownDemo v-else />
+      <SearchableDropdownDemo v-else :is-dark="isDark" />
     </main>
   </div>
 </template>

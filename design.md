@@ -23,7 +23,7 @@
 
 - 每个示例展示块自带本地渐变背景（浅 / 深各一套，固定高度 360px，不用紫色系），不使用外链图片。
 - 常用图标页：stage 使用 `--stage-icons-bg`，居中网格排列；每个图标是一块 Liquid Glass 方形卡片（`cornerRadius=24`，仅承载 48×48 固定盒的 SF Symbols 字形，白色 + 轻微阴影，`role="img"` + `aria-label`），码点等非图标信息放在玻璃卡片外侧下方（0.75rem）；字形固定盒尺寸避免字体加载前后测量漂移；图标多时网格换行，玻璃实例过多时改用普通容器。
-- 下拉框页：侧边栏列表项名为「下拉框」，右侧说明中出现「可搜索下拉框」；stage 使用 `--stage-dropdown-bg`，居中放置可搜索下拉框示例（搜索过滤 + 清除当前筛选），初版沿用移植自 paim 的深灰面板样式，后续再改 Liquid Glass 风格。
+- 下拉框页：侧边栏列表项名为「下拉框」，右侧说明中出现「可搜索下拉框」；stage 使用 `--stage-dropdown-bg`，居中放置 Liquid Glass 风格的可搜索下拉框：触发器是 `LiquidGlass` 胶囊（`cornerRadius=999`、`padding=0`，内部原生按钮 `min-height: 44px`），面板是 Teleport 到 body 的 fixed `LiquidGlass` 卡片（`cornerRadius=20`，底色与描边复用 `--sidebar-glass-*`），触发器与列表项满足 44px 命中区，清除搜索词/清除筛选按钮按桌面端 HIG 控制尺寸取 32×32 且右对齐居中在 40px 搜索框内，选中态用 ✓ + 加粗 + 强调色（不只靠颜色），颜色全部走主题变量；按钮提示统一用小号 Liquid Glass 胶囊气泡（`LiquidGlassTooltip`，悬停/聚焦显示，触发器仅悬停文本时显示完整选项文本，不用原生 `title`）；点击「清除筛选」只清空已选值、不关闭面板并把焦点移回搜索框。
 - 展示区头部只保留组件名与一句用途说明，不加材质标签或 eyebrow；描述只写组件做什么，不重复材质。
 - `LiquidGlass` 的 `overLight` 按当前主题取值：浅色主题为 `true`，深色主题为 `false`。
 - 交互反馈用小号 Liquid Glass 胶囊（`padding="6px 14px"`、`cornerRadius=999`、`role="status"` + `aria-live="polite"`），反馈槽固定高度 32px 避免布局跳动，不用 Modal / Alert。

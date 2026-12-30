@@ -2,6 +2,10 @@
 import { computed, ref } from "vue";
 import SearchableDropdown from "./SearchableDropdown.vue";
 
+defineProps<{
+  isDark: boolean;
+}>();
+
 const OPTIONS = [
   "Apple 苹果",
   "Banana 香蕉",
@@ -14,6 +18,7 @@ const OPTIONS = [
   "可搜索下拉框",
 ];
 
+const stageRef = ref<HTMLElement>();
 const selected = ref("");
 
 const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛选`);
@@ -27,16 +32,17 @@ const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛�
         可搜索下拉框（Searchable dropdown）：展开后可按关键字筛选选项，并可一键清除当前筛选。
       </p>
     </header>
-    <div data-part="stage">
-      <div data-part="control">
-        <SearchableDropdown
-          v-model="selected"
-          :options="OPTIONS"
-          placeholder="请选择"
-          :search-placeholder="searchPlaceholder"
-          empty-text="没有匹配的选项"
-        />
-      </div>
+    <div ref="stageRef" data-part="stage">
+      <SearchableDropdown
+        v-model="selected"
+        :options="OPTIONS"
+        :is-dark="isDark"
+        :mouse-container="stageRef"
+        placeholder="请选择"
+        :search-placeholder="searchPlaceholder"
+        :panel-width="280"
+        empty-text="没有匹配的选项"
+      />
     </div>
   </section>
 </template>
@@ -77,9 +83,5 @@ const searchPlaceholder = computed(() => `在 ${OPTIONS.length} 个选项中筛�
   border: 1px solid var(--color-border);
   overflow: hidden;
   background: var(--stage-dropdown-bg);
-}
-
-[data-part="control"] {
-  width: 240px;
 }
 </style>

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 /**
- * 可搜索单选下拉：直接移植自 paim 的 SearchableSelect（先保留原深灰样式，后续改 Liquid Glass）。
+ * 可搜索单选下拉（Liquid Glass 风格，移植自 paim 的 SearchableSelect）。
  *
- * - 触发器点击展开：全屏透明遮罩（点外部关闭）+ fixed 面板（无全局 scroll 监听，列表内滚轮正常）；
+ * - 触发器是 Liquid Glass 胶囊 + 内部原生按钮（命中区 44px）；
+ * - 面板 Teleport 到 body 的 fixed Liquid Glass 卡片，点外部关闭，列表内滚轮正常；
  * - 面板顶部搜索框自动聚焦，候选按 filterOptions 过滤；
  * - 打开时滚动到当前选中项；候选过多只渲染 maxVisible 项，并保证选中项在窗口内；
- * - 键盘 ↑/↓ 移动、Enter 选中、Esc 关闭；已选值可在顶部固定行一键清除。
+ * - 键盘 ↑/↓ 移动、Enter 选中、Esc 关闭；已选值可在顶部固定行一键清除（选中态不只靠颜色：✓ + 加粗）。
  */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import LiquidGlassTooltip from "./LiquidGlassTooltip.vue";
 import { filterOptions } from "../lib/filterOptions";
 
 /** 面板与遮罩的层级：需高于侧边栏等页面内容 */
@@ -17,6 +20,9 @@ const props = withDefaults(
   defineProps<{
     modelValue: string;
     options: string[];
+    isDark: boolean;
+    /** 玻璃折射参照容器（示例页 stage）；不传用触发器自身 */
+    mouseContainer?: HTMLElement;
     placeholder?: string;
     searchPlaceholder?: string;
     emptyText?: string;
@@ -28,6 +34,7 @@ const props = withDefaults(
     maxVisible?: number;
   }>(),
   {
+    mouseContainer: undefined,
     placeholder: "",
     searchPlaceholder: "搜索…",
     emptyText: "没有匹配项",
@@ -65,7 +72,13 @@ const visible = computed(() => {
 });
 
 const displayText = computed(() => props.modelValue || props.placeholder || "请选择");
-const panelWidth = computed(() => props.panelWidth ?? anchor.value?.width ?? 200);
+const panelWidth = computed(() => props.panelWidth ?? anchor.value?.width ?? 240);
+const panelLeft = computed(() => {
+  const a = anchor.value;
+  if (!a) return 0;
+  if (props.align === "left") return a.left;
+  return Math.max(8, window.innerWidth - a.right - panelWidth.value);
+});
 
 /// 清除搜索词：回到全量候选，焦点回输入框
 function clearQuery() {
@@ -128,6 +141,14 @@ function pick(value: string) {
   trigger.value?.focus();
 }
 
+/// 清除已选筛选：只清值，不关闭面板，焦点回搜索框方便继续输入
+function clearFilter() {
+  emit("update:modelValue", "");
+  activeIndex.value = 0;
+  if (listEl.value) listEl.value.scrollTop = 0;
+  searchInput.value?.focus();
+}
+
 function onKeydown(e: KeyboardEvent) {
   if (!open.value) return;
   if (e.key === "Escape") {
@@ -153,98 +174,376 @@ onBeforeUnmount(close);
 </script>
 
 <template>
-  <div class="min-w-0">
-    <button
-      ref="trigger"
-      type="button"
-      class="flex w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-600 bg-gray-800 px-2 py-1.5 text-sm text-gray-200 transition-colors hover:bg-gray-700"
-      :title="displayText"
-      @click.stop="toggle"
-    >
-      <span class="truncate" :class="modelValue ? '' : 'text-gray-400'">{{ displayText }}</span>
-      <span class="shrink-0 text-xs text-gray-500" aria-hidden="true">▾</span>
-    </button>
+  <div data-part="dropdown">
+    <div data-part="trigger-slot">
+      <LiquidGlass
+        :displacement-scale="44"
+        :blur-amount="0.08"
+        :saturation="140"
+        :aberration-intensity="2"
+        :elasticity="0.1"
+        :corner-radius="999"
+        :over-light="!isDark"
+        :mouse-container="mouseContainer"
+        :mode="GlassMode.standard"
+        :style="{ position: 'absolute', top: '50%', left: '50%' }"
+        padding="0"
+        @click="toggle"
+      >
+        <button
+          ref="trigger"
+          type="button"
+          data-part="trigger"
+          aria-haspopup="listbox"
+          :aria-expanded="open ? 'true' : 'false'"
+        >
+          <!-- 提示只绑定在文本上：悬停按钮空白/箭头区域不弹气泡 -->
+          <LiquidGlassTooltip :label="displayText" :is-dark="isDark" :z-index="Z_INDEX + 1">
+            <span data-part="label" :data-placeholder="modelValue ? 'false' : 'true'">{{
+              displayText
+            }}</span>
+          </LiquidGlassTooltip>
+          <span data-part="chevron" aria-hidden="true">▾</span>
+        </button>
+      </LiquidGlass>
+    </div>
 
     <Teleport to="body">
       <div v-if="open" class="fixed inset-0" :style="{ zIndex: Z_INDEX }" @click="close" />
-      <div
-        v-if="open && anchor"
-        class="fixed rounded-lg border border-gray-700 bg-gray-800 shadow-lg"
-        :style="{
-          left: align === 'left' ? `${anchor.left}px` : undefined,
-          right: align === 'right' ? `${anchor.right}px` : undefined,
-          top: `${anchor.top}px`,
-          width: `${panelWidth}px`,
-          zIndex: Z_INDEX,
-        }"
-      >
-        <div class="border-b border-gray-700 p-2">
-          <div class="relative">
-            <input
-              ref="searchInput"
-              v-model="keyword"
-              type="text"
-              :placeholder="searchPlaceholder"
-              class="w-full rounded border border-gray-600 bg-gray-900 px-2 py-1 pr-7 text-sm text-gray-100 outline-none placeholder:text-gray-500"
-              @keydown="onKeydown"
-            />
-            <button
-              v-if="keyword"
-              type="button"
-              class="absolute top-1/2 right-1 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-700 hover:text-gray-200"
-              title="清除搜索词"
-              aria-label="清除搜索词"
-              @click="clearQuery"
-            >
-              ✕
-            </button>
+      <div v-if="open && anchor" data-part="panel-anchor" :style="{ zIndex: Z_INDEX }">
+        <LiquidGlass
+          :displacement-scale="48"
+          :blur-amount="0.1"
+          :saturation="140"
+          :aberration-intensity="2"
+          :elasticity="0.05"
+          :corner-radius="20"
+          :over-light="!isDark"
+          :mode="GlassMode.standard"
+          padding="0"
+          :style="{
+            position: 'fixed',
+            left: `${panelLeft}px`,
+            top: `${anchor.top}px`,
+            zIndex: Z_INDEX,
+          }"
+        >
+          <div data-part="panel" :style="{ width: `${panelWidth}px` }">
+            <div data-part="search">
+              <div data-part="search-field">
+                <input
+                  ref="searchInput"
+                  v-model="keyword"
+                  type="text"
+                  data-part="search-input"
+                  :placeholder="searchPlaceholder"
+                  @keydown="onKeydown"
+                />
+                <span v-if="keyword" data-part="search-clear-slot">
+                  <LiquidGlassTooltip label="清除搜索词" :is-dark="isDark" :z-index="Z_INDEX + 1">
+                    <button
+                      type="button"
+                      data-part="clear-query"
+                      aria-label="清除搜索词"
+                      @click="clearQuery"
+                    >
+                      ✕
+                    </button>
+                  </LiquidGlassTooltip>
+                </span>
+              </div>
+            </div>
+            <!-- 固定顶部：清除已选值（与清搜索词分开） -->
+            <div v-if="modelValue" data-part="filter-row">
+              <span data-part="filter-text">当前筛选：{{ modelValue }}</span>
+              <LiquidGlassTooltip label="清除筛选" :is-dark="isDark" :z-index="Z_INDEX + 1">
+                <button
+                  type="button"
+                  data-part="clear-filter"
+                  aria-label="清除筛选"
+                  @click="clearFilter"
+                >
+                  ✕
+                </button>
+              </LiquidGlassTooltip>
+            </div>
+            <ul ref="listEl" role="listbox" aria-label="选项" data-part="list">
+              <li v-for="(opt, i) in visible" :key="opt">
+                <button
+                  type="button"
+                  data-part="option"
+                  :data-active="i === activeIndex"
+                  :data-selected="opt === modelValue"
+                  @mouseenter="activeIndex = i"
+                  @click="pick(opt)"
+                >
+                  <span data-part="option-check" aria-hidden="true">{{
+                    opt === modelValue ? "✓" : ""
+                  }}</span>
+                  <span data-part="option-label">{{ opt }}</span>
+                </button>
+              </li>
+              <li v-if="matched.length === 0" data-part="empty">{{ emptyText }}</li>
+            </ul>
           </div>
-        </div>
-        <!-- 固定顶部：清除已选值（与清搜索词分开） -->
-        <div
-          v-if="modelValue"
-          class="flex items-center justify-between border-b border-gray-700 px-3 py-1.5 text-xs text-gray-300"
-        >
-          <span class="truncate">当前筛选：{{ modelValue }}</span>
-          <button
-            type="button"
-            class="flex h-5 w-5 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-700 hover:text-gray-200"
-            title="清除筛选"
-            aria-label="清除筛选"
-            @click="pick('')"
-          >
-            ✕
-          </button>
-        </div>
-        <ul
-          ref="listEl"
-          role="listbox"
-          aria-label="选项"
-          class="max-h-64 overflow-y-auto overscroll-contain py-1"
-        >
-          <li v-for="(opt, i) in visible" :key="opt">
-            <button
-              type="button"
-              class="block w-full truncate px-3 py-1.5 text-left text-sm"
-              :class="
-                i === activeIndex
-                  ? 'bg-blue-600 text-white'
-                  : opt === modelValue
-                    ? 'text-blue-300'
-                    : 'text-gray-200 hover:bg-gray-700'
-              "
-              :data-selected="opt === modelValue"
-              @mouseenter="activeIndex = i"
-              @click="pick(opt)"
-            >
-              {{ opt }}
-            </button>
-          </li>
-          <li v-if="matched.length === 0" class="px-3 py-1.5 text-sm text-gray-500">
-            {{ emptyText }}
-          </li>
-        </ul>
+        </LiquidGlass>
       </div>
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+[data-part="dropdown"] {
+  --dropdown-width: 240px;
+  width: var(--dropdown-width);
+}
+
+[data-part="trigger-slot"] {
+  position: relative;
+  height: 44px;
+}
+
+[data-part="trigger"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: var(--dropdown-width);
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-part="trigger"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+/* 触发器里的提示宿主撑满文本区，标签在宿主内截断 */
+[data-part="trigger"] :deep([data-part="tooltip-host"]) {
+  flex: 1;
+  min-width: 0;
+}
+
+[data-part="label"] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: var(--glass-text-shadow);
+}
+
+[data-part="label"][data-placeholder="true"] {
+  color: var(--color-text-secondary);
+}
+
+[data-part="chevron"] {
+  flex: none;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--color-text-secondary);
+  text-shadow: var(--glass-text-shadow);
+}
+
+/* LiquidGlass 的定位/高光层都用 translate(-50%,-50%) 居中在定位点；面板要左上角对齐锚点，
+   把这些层统一抵消掉（按钮自身的位移不受影响） */
+[data-part="panel-anchor"] :deep(div),
+[data-part="panel-anchor"] :deep(span) {
+  transform: none !important;
+}
+
+/* LiquidGlass 本身只有模糊没有底色、阴影也偏重，补上与侧边栏一致的玻璃底色、描边与阴影 */
+[data-part="panel-anchor"] :deep(.glass) {
+  background-color: var(--sidebar-glass-bg);
+  border: 1px solid var(--sidebar-glass-border);
+  box-shadow: var(--sidebar-glass-shadow) !important;
+}
+
+[data-part="panel"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  color: var(--color-text-primary);
+  font: 400 0.875rem/1.4 var(--font-sans);
+  text-shadow: var(--glass-text-shadow);
+}
+
+[data-part="search"] {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* 清除搜索词按钮以输入框自身为定位基准，避免依赖搜索区的 padding 数值 */
+[data-part="search-field"] {
+  position: relative;
+  height: 40px;
+}
+
+[data-part="search-input"] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 44px 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  outline: none;
+}
+
+[data-part="search-input"]::placeholder {
+  color: var(--color-text-secondary);
+}
+
+[data-part="search-input"]:focus-visible {
+  border-color: var(--color-focus-ring);
+  box-shadow: 0 0 0 2px var(--color-focus-ring);
+}
+
+/* 桌面端按 HIG macOS 控制尺寸（默认 28x28），取 32x32，能完整落在 40px 输入框内 */
+[data-part="clear-query"],
+[data-part="clear-filter"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* 清除搜索词按钮靠 flex 居中在输入框内右侧，不用 transform，避免被面板抵消 LiquidGlass 的 :deep(div/span) 规则波及 */
+[data-part="search-clear-slot"] {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+[data-part="clear-query"]:hover,
+[data-part="clear-filter"]:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-text-primary);
+}
+
+[data-part="clear-query"]:focus-visible,
+[data-part="clear-filter"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+[data-part="filter-row"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding-left: 12px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+[data-part="filter-text"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-part="list"] {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 264px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+[data-part="list"]::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-part="list"]::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+[data-part="list"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-part="option"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[data-part="option"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+[data-part="option"][data-selected="true"] {
+  font-weight: 700;
+}
+
+[data-part="option"][data-active="true"] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+[data-part="option-check"] {
+  flex: none;
+  width: 1rem;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+[data-part="option-label"] {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-part="empty"] {
+  padding: 12px;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+</style>
