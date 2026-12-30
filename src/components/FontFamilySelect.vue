@@ -9,6 +9,7 @@
  */
 import { computed, ref } from "vue";
 import SearchableDropdown from "./SearchableDropdown.vue";
+import { copyToClipboard } from "../lib/clipboard";
 import {
   displayFontFamily,
   filterFontFamilies,
@@ -73,7 +74,12 @@ const searchPlaceholder = computed(() =>
   options.value.length ? `在 ${options.value.length} 个字体家族中筛选` : "搜索字体",
 );
 
+/** 右键菜单按数组顺序展示：复制名称为第一项（所有字体可用），移除仅最近使用可用 */
 const contextActions = [
+  {
+    label: "复制名称",
+    run: (family: string) => void copyToClipboard(displayFontFamily(family, FONT_FAMILY_MAP)),
+  },
   {
     label: "从最近使用移除",
     available: (family: string) => props.recent.includes(family),

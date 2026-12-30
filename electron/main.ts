@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, Menu, shell } from "electron";
+import { app, BrowserWindow, clipboard, ipcMain, Menu, shell } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { log, logPath } from "./logger";
@@ -24,6 +24,15 @@ ipcMain.handle("log:renderer", (_event, level: unknown, message: unknown): void 
   if (typeof level !== "string" || !LOG_LEVELS.has(level)) throw new Error("无效日志级别");
   if (typeof message !== "string") throw new Error("无效日志内容");
   log[level as "error" | "warn" | "info" | "debug"](`[renderer] ${message}`);
+});
+
+/** 渲染进程复制文本到系统剪贴板（如右键菜单「复制名称」） */
+ipcMain.handle("clipboard:write", (_event, text: unknown): void => {
+  if (typeof text !== "string") {
+    log.warn("[ipc clipboard:write] 忽略非字符串内容");
+    return;
+  }
+  clipboard.writeText(text);
 });
 
 function appIconPath(): string {

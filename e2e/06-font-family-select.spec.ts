@@ -258,9 +258,13 @@ test("最近使用字体右键可移除且重启后保持移除", async ({ slot 
   await expect(page.getByText("最近使用", { exact: true })).toBeVisible();
   await expect(yahei).toHaveCount(1);
 
-  // 已不在最近使用：再次右键不出现移除菜单
+  // 已不在最近使用：再次右键只出现「复制名称」，不出现移除菜单
+  await yahei.scrollIntoViewIfNeeded();
+  await expect(yahei).toBeInViewport();
   await yahei.click({ button: "right" });
   await expect(removeItem).toBeHidden();
+  await expect(page.getByRole("menuitem", { name: "复制名称", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
 
   await page.getByRole("textbox", { name: "搜索选项", exact: true }).focus();
   await page.keyboard.press("Escape");
@@ -280,6 +284,64 @@ test("最近使用字体右键可移除且重启后保持移除", async ({ slot 
   const nextYahei = page
     .getByRole("listbox", { name: "选项", exact: true })
     .getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true });
+  await nextYahei.scrollIntoViewIfNeeded();
+  await expect(nextYahei).toBeInViewport();
   await nextYahei.click({ button: "right" });
   await expect(page.getByRole("menuitem", { name: "从最近使用移除", exact: true })).toBeHidden();
+  await expect(page.getByRole("menuitem", { name: "复制名称", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("textbox", { name: "搜索选项", exact: true }).focus();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox", { name: "选项", exact: true })).toBeHidden();
+});
+
+test("所有字体右键复制名称且固定在首项", async ({ slot }) => {
+  const { page } = slot;
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "下拉框", exact: true }).click();
+
+  const region = page.getByRole("region", {
+    name: "2. 字体家族选择下拉框（Font family select dropdown）",
+    exact: true,
+  });
+  const allPanel = region.getByRole("group", { name: "全部字体家族", exact: true });
+  const listbox = page.getByRole("listbox", { name: "选项", exact: true });
+  const search = page.getByRole("textbox", { name: "搜索选项", exact: true });
+
+  // 先选中 Arial，保证它位于最近使用第一项（不依赖前序用例状态）
+  await allPanel.getByRole("button").click();
+  await search.fill("Arial");
+  await listbox.getByRole("button", { name: "Arial", exact: true }).click();
+  await expect(listbox).toBeHidden();
+  await allPanel.getByRole("button", { name: "Arial", exact: true }).click();
+
+  const menu = page.getByRole("menu", { name: "选项操作", exact: true });
+  const copyItem = menu.getByRole("menuitem", { name: "复制名称", exact: true });
+
+  // 最近使用项：菜单第一项为复制名称，第二项为从最近使用移除
+  await listbox.getByRole("button", { name: "Arial", exact: true }).click({ button: "right" });
+  // 顺序本身有含义：复制名称固定在右键菜单第一项
+  await expect(menu.getByRole("menuitem").first()).toHaveAccessibleName("复制名称");
+  await expect(menu.getByRole("menuitem", { name: "从最近使用移除", exact: true })).toBeVisible();
+  await copyItem.click();
+  await expect(menu).toBeHidden();
+  await expect(listbox).toBeVisible();
+  await expect.poll(() => slot.app.evaluate(({ clipboard }) => clipboard.readText())).toBe("Arial");
+
+  // 其他字体（已映射中文名）：右键只有复制名称，复制的是显示名称
+  await search.fill("雅黑");
+  await listbox
+    .getByRole("button", { name: "微软雅黑 (Microsoft YaHei)", exact: true })
+    .click({ button: "right" });
+  await expect(menu.getByRole("menuitem").first()).toHaveAccessibleName("复制名称");
+  await expect(menu.getByRole("menuitem", { name: "从最近使用移除", exact: true })).toBeHidden();
+  await copyItem.click();
+  await expect(menu).toBeHidden();
+  await expect
+    .poll(() => slot.app.evaluate(({ clipboard }) => clipboard.readText()))
+    .toBe("微软雅黑 (Microsoft YaHei)");
+
+  await search.focus();
+  await page.keyboard.press("Escape");
+  await expect(listbox).toBeHidden();
 });
