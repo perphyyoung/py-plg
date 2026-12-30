@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watchEffect } from "vue";
 import CommonIconsDemo from "./components/CommonIconsDemo.vue";
+import LiquidToastHost from "./components/LiquidToastHost.vue";
 import LogoutButtonDemo from "./components/LogoutButtonDemo.vue";
 import SearchableDropdownDemo from "./components/SearchableDropdownDemo.vue";
 import ShowcaseSidebar from "./components/ShowcaseSidebar.vue";
@@ -45,6 +46,7 @@ onMounted(() => {
       <LogoutButtonDemo v-else-if="selectedId === 'logout-button'" :is-dark="isDark" />
       <SearchableDropdownDemo v-else :is-dark="isDark" />
     </main>
+    <LiquidToastHost :is-dark="isDark" />
   </div>
 </template>
 

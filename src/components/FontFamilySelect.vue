@@ -10,6 +10,7 @@
 import { computed, ref } from "vue";
 import SearchableDropdown from "./SearchableDropdown.vue";
 import { copyToClipboard } from "../lib/clipboard";
+import { showToast } from "../composables/use-toast";
 import {
   displayFontFamily,
   filterFontFamilies,
@@ -75,10 +76,16 @@ const searchPlaceholder = computed(() =>
 );
 
 /** 右键菜单按数组顺序展示：复制名称为第一项（所有字体可用），移除仅最近使用可用 */
+async function copyFontFamilyName(family: string): Promise<void> {
+  const text = displayFontFamily(family, FONT_FAMILY_MAP);
+  const ok = await copyToClipboard(text);
+  showToast(ok ? `已复制：${text}` : "复制失败");
+}
+
 const contextActions = [
   {
     label: "复制名称",
-    run: (family: string) => void copyToClipboard(displayFontFamily(family, FONT_FAMILY_MAP)),
+    run: (family: string) => void copyFontFamilyName(family),
   },
   {
     label: "从最近使用移除",

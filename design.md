@@ -22,7 +22,7 @@
 ## 展示区
 
 - 每个示例展示块自带本地渐变背景（浅 / 深各一套，固定高度 360px，不用紫色系），不使用外链图片。
-- 常用图标页：stage 使用 `--stage-icons-bg`，居中网格排列；每个图标是一块 Liquid Glass 方形卡片（`cornerRadius=24`，仅承载 48×48 固定盒的 SF Symbols 字形，白色 + 轻微阴影，`role="img"` + `aria-label`），码点等非图标信息放在玻璃卡片外侧下方（0.75rem）；字形固定盒尺寸避免字体加载前后测量漂移；图标多时网格换行，玻璃实例过多时改用普通容器。
+- 常用图标页：stage 使用 `--stage-icons-bg`，居中网格排列；每个图标是一块 Liquid Glass 方形卡片（`cornerRadius=24`，仅承载 48×48 固定盒的 SF Symbols 字形，白色 + 轻微阴影，`role="img"` + `aria-label`），码点等非图标信息放在玻璃卡片外侧下方（0.75rem）；字形固定盒尺寸避免字体加载前后测量漂移；图标多时网格换行，玻璃实例过多时改用普通容器；图标卡片可点击（内部原生按钮 `aria-label` 为「名称 码点」），点击弹出 toast「已点击：名称（码点）」。
 - 下拉框页：侧边栏列表项名为「下拉框」，页面分两个带编号的分节：「1. 可搜索下拉框（Searchable dropdown）」与「2. 字体家族选择下拉框（Font family select dropdown）」，stage 均使用 `--stage-dropdown-bg`。分节 1 是 Liquid Glass 风格的可搜索下拉框：触发器是 `LiquidGlass` 胶囊（`cornerRadius=999`、`padding=0`，内部原生按钮 `min-height: 44px`），面板是 Teleport 到 body 的 fixed `LiquidGlass` 卡片（`cornerRadius=20`，底色与描边复用 `--sidebar-glass-*`），触发器与列表项满足 44px 命中区，清除搜索词/清除筛选按钮按桌面端 HIG 控制尺寸取 32×32 且右对齐居中在 40px 搜索框内，选中态用 ✓ + 加粗 + 强调色（不只靠颜色），颜色全部走主题变量；按钮提示统一用小号 Liquid Glass 胶囊气泡（`LiquidGlassTooltip`，悬停/聚焦显示，触发器仅在文本被截断（`scrollWidth > clientWidth`）时悬停文本才显示完整选项文本，不用原生 `title`）；点击「清除筛选」只清空已选值、不关闭面板并把焦点移回搜索框。分节 2 复用同一个下拉框并引入 paim 的字体家族选择逻辑：stage 左右两个子面板（`role="group"` 名称为「全部字体家族」「等宽字体」），面板内用中英文混合、含数字与代码片段的文字铺满并支持面板内滚动查看完整内容，各自下拉框悬浮在文字上方并控制本面板文字的 `font-family`；首次展开才枚举本机字体（模块级单例，两个子面板共享）并并行判定等宽性（等宽判定移植自 chat-manager：名称关键词命中 → `document.fonts.load` + canvas 采样），无法读取时回退常用字体并在面板上方固定提示；中文名映射模板构建期内嵌（解析规则与 cdown `font_map.rs` 一致）、按中英文同时搜索；等宽面板只列等宽字体，默认栈分别为系统字体栈与等宽字体栈；两个字体下拉框顶部按「最近使用」（最多 5 项、最近在前）与「其他字体」（排除最近使用）分组展示，最近使用列表同样持久化（键 `plg:font-all-recent` / `plg:font-mono-recent`），打开下拉时若当前选中不是最近使用第一项则调整为该项；最近使用中的选项可右键（或选项聚焦后按 ContextMenu / Shift+F10）打开 Liquid Glass 右键菜单：第一项固定为「复制名称」（所有字体可用，把选项显示文本经 `window.api.copyText` IPC 写入系统剪贴板），第二项「从最近使用移除」仅最近使用项可用，移除后该项回落「其他字体」、面板保持打开；下拉框页三个下拉框的选择（可搜索下拉框、全部字体、等宽字体）均持久化到 `localStorage`（键 `plg:dropdown-selected` / `plg:font-all-selected` / `plg:font-mono-selected`），选择即保存、重启恢复，失效的已选项在读取时回退为空（字体家族经清洗后再使用）。
 - 展示区头部只保留组件名与一句用途说明，不加材质标签或 eyebrow；描述只写组件做什么，不重复材质。
 - `LiquidGlass` 的 `overLight` 按当前主题取值：浅色主题为 `true`，深色主题为 `false`。
@@ -34,5 +34,6 @@
 - 组件样式内聚在各自 SFC 的 scoped style；`src/style.css` 只放全局语义色变量与基础样式。
 - 组件库产物中的 Tailwind 类名通过 `@source` 纳入扫描，不手写重复样式。
 - 本地存储统一经 `src/lib/storage.ts`（读取校验回退 + 异常上报 + `plg:` 前缀），功能模块只声明 key、label 与校验函数，不再各自 `try/catch` 或直接访问 `window.localStorage`。
+- 全局提示（toast）统一经 `src/composables/use-toast.ts` + `src/components/LiquidToastHost.vue`：底部中心 Liquid Glass 胶囊（`cornerRadius=999`、`padding="6px 14px"`，底色/描边/阴影复用 `--sidebar-glass-*`，z-index 高于下拉面板与右键菜单）、只保留最新一条、约 2 秒自动消失、`role="status"` + `aria-live="polite"`、`pointer-events: none`，入场/离场仅淡入淡出不做位移动画（锚点铺满宿主，避免定位基准切换导致跳变）；字体右键「复制名称」成功后提示「已复制：<显示文本>」、失败提示「复制失败」。
 
 （若新项目与 `pbp` 不在同一父目录，同步修改本文件与 `AGENTS.md` 中的 `../pbp/...` 引用路径。）

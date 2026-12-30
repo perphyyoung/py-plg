@@ -28,7 +28,9 @@ test("点击退出登录按钮出现反馈", async ({ slot }) => {
   const logoutButton = page.getByRole("button", { name: "退出登录", exact: true });
   await expect(logoutButton).toBeVisible();
   await logoutButton.click();
-  await expect(page.getByRole("status")).toHaveText("已点击退出登录按钮");
+  await expect(
+    page.getByRole("main", { name: "组件展示", exact: true }).getByRole("status"),
+  ).toHaveText("已点击退出登录按钮");
 });
 
 test("主题跟随系统深浅色", async ({ slot }) => {

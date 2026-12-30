@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { showToast } from "../composables/use-toast";
 import { SYMBOL_ICONS } from "../lib/icons";
 
 defineProps<{
@@ -8,6 +9,10 @@ defineProps<{
 }>();
 
 const stageRef = ref<HTMLElement>();
+
+function handleIconClick(icon: { name: string; codePoint: string }): void {
+  showToast(`已点击：${icon.name}（${icon.codePoint}）`);
+}
 </script>
 
 <template>
@@ -32,8 +37,15 @@ const stageRef = ref<HTMLElement>();
               :mode="GlassMode.standard"
               :style="{ position: 'absolute', top: '50%', left: '50%' }"
               padding="var(--icon-tile-padding)"
+              @click="handleIconClick(icon)"
             >
-              <span data-part="glyph" role="img" :aria-label="icon.name">{{ icon.glyph }}</span>
+              <button
+                type="button"
+                data-part="icon-button"
+                :aria-label="`${icon.name} ${icon.codePoint}`"
+              >
+                <span data-part="glyph" role="img" :aria-label="icon.name">{{ icon.glyph }}</span>
+              </button>
             </LiquidGlass>
           </div>
           <span data-part="code">{{ icon.codePoint }}</span>
@@ -104,6 +116,24 @@ const stageRef = ref<HTMLElement>();
   position: relative;
   width: calc(var(--icon-size) + var(--icon-tile-padding) * 2);
   height: calc(var(--icon-size) + var(--icon-tile-padding) * 2);
+}
+
+[data-part="icon-button"] {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-part="icon-button"]:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 4px;
 }
 
 [data-part="glyph"] {

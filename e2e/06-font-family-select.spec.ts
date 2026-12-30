@@ -327,6 +327,8 @@ test("所有字体右键复制名称且固定在首项", async ({ slot }) => {
   await expect(menu).toBeHidden();
   await expect(listbox).toBeVisible();
   await expect.poll(() => slot.app.evaluate(({ clipboard }) => clipboard.readText())).toBe("Arial");
+  await expect(page.getByRole("status")).toHaveText("已复制：Arial");
+  await expect(page.getByText("已复制：Arial", { exact: true })).toBeHidden();
 
   // 其他字体（已映射中文名）：右键只有复制名称，复制的是显示名称
   await search.fill("雅黑");
@@ -340,6 +342,8 @@ test("所有字体右键复制名称且固定在首项", async ({ slot }) => {
   await expect
     .poll(() => slot.app.evaluate(({ clipboard }) => clipboard.readText()))
     .toBe("微软雅黑 (Microsoft YaHei)");
+  await expect(page.getByRole("status")).toHaveText("已复制：微软雅黑 (Microsoft YaHei)");
+  await expect(page.getByText("已复制：微软雅黑 (Microsoft YaHei)", { exact: true })).toBeHidden();
 
   await search.focus();
   await page.keyboard.press("Escape");
