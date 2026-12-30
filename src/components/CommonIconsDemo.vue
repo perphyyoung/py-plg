@@ -17,32 +17,36 @@ const stageRef = ref<HTMLElement>();
       <p data-part="desc">展示常用 SF Symbols 图标。</p>
     </header>
     <div ref="stageRef" data-part="stage">
-      <LiquidGlass
-        :displacement-scale="40"
-        :blur-amount="0.08"
-        :saturation="140"
-        :aberration-intensity="2"
-        :elasticity="0.1"
-        :corner-radius="24"
-        :over-light="!isDark"
-        :mouse-container="stageRef"
-        :mode="GlassMode.standard"
-        :style="{ position: 'absolute', top: '50%', left: '50%' }"
-        padding="20px 28px"
-      >
-        <ul data-part="icon-list">
-          <li v-for="icon in SYMBOL_ICONS" :key="icon.codePoint" data-part="icon-item">
-            <span data-part="glyph" role="img" :aria-label="icon.name">{{ icon.glyph }}</span>
-            <span data-part="code">{{ icon.codePoint }}</span>
-          </li>
-        </ul>
-      </LiquidGlass>
+      <ul data-part="icon-list">
+        <li v-for="icon in SYMBOL_ICONS" :key="icon.codePoint" data-part="icon-item">
+          <div data-part="icon-tile">
+            <LiquidGlass
+              :displacement-scale="40"
+              :blur-amount="0.08"
+              :saturation="140"
+              :aberration-intensity="2"
+              :elasticity="0.1"
+              :corner-radius="24"
+              :over-light="!isDark"
+              :mouse-container="stageRef"
+              :mode="GlassMode.standard"
+              :style="{ position: 'absolute', top: '50%', left: '50%' }"
+              padding="var(--icon-tile-padding)"
+            >
+              <span data-part="glyph" role="img" :aria-label="icon.name">{{ icon.glyph }}</span>
+            </LiquidGlass>
+          </div>
+          <span data-part="code">{{ icon.codePoint }}</span>
+        </li>
+      </ul>
     </div>
   </section>
 </template>
 
 <style scoped>
 [data-part="demo"] {
+  --icon-size: 3rem;
+  --icon-tile-padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -70,6 +74,9 @@ const stageRef = ref<HTMLElement>();
 [data-part="stage"] {
   position: relative;
   min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 16px;
   border: 1px solid var(--color-border);
   overflow: hidden;
@@ -90,12 +97,23 @@ const stageRef = ref<HTMLElement>();
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+[data-part="icon-tile"] {
+  position: relative;
+  width: calc(var(--icon-size) + var(--icon-tile-padding) * 2);
+  height: calc(var(--icon-size) + var(--icon-tile-padding) * 2);
 }
 
 [data-part="glyph"] {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: "SF Symbols 4", var(--font-sans);
-  font-size: 3rem;
+  font-size: var(--icon-size);
   line-height: 1;
   color: #ffffff;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
