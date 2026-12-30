@@ -22,6 +22,7 @@
 ## 展示区
 
 - 每个示例展示块自带本地渐变背景（浅 / 深各一套，固定高度 360px，不用紫色系），不使用外链图片。
+- 常用图标页：stage 使用 `--stage-icons-bg`，居中放一块 Liquid Glass 卡片（`cornerRadius=24`），内部展示 48px 的 SF Symbols 字形（字体 `SF Symbols 4`，白色 + 轻微阴影，`role="img"` + `aria-label`）与 0.75rem 码点标签；图标多时网格换行，玻璃实例过多时改用普通容器。
 - 展示区头部只保留组件名与一句用途说明，不加材质标签或 eyebrow；描述只写组件做什么，不重复材质。
 - `LiquidGlass` 的 `overLight` 按当前主题取值：浅色主题为 `true`，深色主题为 `false`。
 - 交互反馈用小号 Liquid Glass 胶囊（`padding="6px 14px"`、`cornerRadius=999`、`role="status"` + `aria-live="polite"`），反馈槽固定高度 32px 避免布局跳动，不用 Modal / Alert。

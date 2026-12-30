@@ -8,6 +8,12 @@
   border-radius: inherit;
 }
 
+@font-face {
+  font-family: "SF Symbols 4";
+  src: url("./assets/fonts/SF-SYMBOLS4.TTF") format("truetype");
+  font-display: block;
+}
+
 @theme {
   --font-sans:
     "SF Pro Text", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI",
@@ -40,6 +46,10 @@
     radial-gradient(circle at 30% 30%, #ffb37a 0%, transparent 55%),
     radial-gradient(circle at 75% 70%, #7fd4c8 0%, transparent 55%),
     linear-gradient(135deg, #fff0e3 0%, #e0f5f1 55%, #e8f1fb 100%);
+  --stage-icons-bg:
+    radial-gradient(circle at 30% 25%, #ffd08a 0%, transparent 55%),
+    radial-gradient(circle at 72% 70%, #9ad5c4 0%, transparent 55%),
+    linear-gradient(135deg, #fff1dc 0%, #e6f4ee 55%, #e3f2fd 100%);
 }
 
 :root[data-theme="dark"] {
@@ -68,6 +78,10 @@
     radial-gradient(circle at 30% 30%, #9a3412 0%, transparent 55%),
     radial-gradient(circle at 75% 70%, #0f766e 0%, transparent 55%),
     linear-gradient(135deg, #2a1509 0%, #0b2624 55%, #0e1f2e 100%);
+  --stage-icons-bg:
+    radial-gradient(circle at 30% 25%, #b45309 0%, transparent 55%),
+    radial-gradient(circle at 72% 70%, #0f766e 0%, transparent 55%),
+    linear-gradient(135deg, #2a1a0b 0%, #0b2b26 55%, #0e2438 100%);
 }
 
 html,

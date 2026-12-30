@@ -3,12 +3,17 @@ import { test, expect } from "./fixtures";
 test("点击左侧列表切换示例", async ({ slot }) => {
   const { page } = slot;
   const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  const iconsItem = nav.getByRole("button", { name: "常用图标", exact: true });
   const cardItem = nav.getByRole("button", { name: "卡片", exact: true });
   const buttonItem = nav.getByRole("button", { name: "按钮", exact: true });
 
+  await expect(iconsItem).toHaveAttribute("aria-current", "true");
+  await cardItem.click();
   await expect(cardItem).toHaveAttribute("aria-current", "true");
-  await buttonItem.click();
+  await expect(iconsItem).toHaveAttribute("aria-current", "false");
+  await expect(page.getByRole("heading", { name: "卡片", exact: true })).toBeVisible();
 
+  await buttonItem.click();
   await expect(buttonItem).toHaveAttribute("aria-current", "true");
   await expect(cardItem).toHaveAttribute("aria-current", "false");
   await expect(page.getByRole("heading", { name: "按钮", exact: true })).toBeVisible();

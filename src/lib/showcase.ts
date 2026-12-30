@@ -1,4 +1,4 @@
-export type ShowcaseId = "user-info-card" | "logout-button";
+export type ShowcaseId = "common-icons" | "user-info-card" | "logout-button";
 
 export interface ShowcaseItem {
   id: ShowcaseId;
@@ -7,6 +7,11 @@ export interface ShowcaseItem {
 }
 
 export const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
+  {
+    id: "common-icons",
+    title: "常用图标",
+    description: "展示常用 SF Symbols 图标。",
+  },
   {
     id: "user-info-card",
     title: "卡片",

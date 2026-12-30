@@ -7,15 +7,16 @@
 | `01-app-shell.spec.ts`       | 窗口骨架、左侧组件列表与默认选中项                       |
 | `02-showcase-switch.spec.ts` | 左侧列表切换、按钮点击反馈、主题跟随系统、重启恢复选中项 |
 | `03-theme-toggle.spec.ts`    | 手动深浅切换、不再跟随系统、重启记住选择                 |
+| `04-common-icons.spec.ts`    | 常用图标页标题、图标与码点展示                           |
 
 ## 01-app-shell.spec.ts
 
-- 左侧「组件列表」导航可见且恰有两项
-- 默认选中「卡片」并展示对应标题
+- 左侧「组件列表」导航可见且恰有三项
+- 默认选中「常用图标」并展示对应标题
 
 ## 02-showcase-switch.spec.ts
 
-- 点击「按钮」切换右侧展示与 `aria-current` 选中态
+- 依次点击「卡片」「按钮」切换右侧展示与 `aria-current` 选中态
 - 点击退出登录按钮后 `role="status"` 出现「已点击退出登录按钮」
 - `emulateMedia({ colorScheme })` 切换系统深浅色后，「深色模式」按钮的 `aria-pressed` 跟随变化
 - 切换后 `slot.relaunch()` 重启仍恢复上次选中项
@@ -26,6 +27,11 @@
 - 点击「深色模式」按钮后 `aria-pressed` 变为 `true`
 - 手动选择后系统改回浅色仍保持 `aria-pressed="true"`
 - `slot.relaunch()` 重启后仍保持 `aria-pressed="true"`
+
+## 04-common-icons.spec.ts
+
+- 「常用图标」页标题可见
+- 截图图标（`role="img"`，名称「展开」）与码点 `EB46` 可见
 
 ## 约定
 

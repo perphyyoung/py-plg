@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watchEffect } from "vue";
+import CommonIconsDemo from "./components/CommonIconsDemo.vue";
 import LogoutButtonDemo from "./components/LogoutButtonDemo.vue";
 import ShowcaseSidebar from "./components/ShowcaseSidebar.vue";
 import UserInfoCardDemo from "./components/UserInfoCardDemo.vue";
@@ -42,7 +43,8 @@ onMounted(() => {
       @toggle-theme="toggleTheme"
     />
     <main data-part="showcase" aria-label="组件展示">
-      <UserInfoCardDemo v-if="selectedId === 'user-info-card'" :is-dark="isDark" />
+      <CommonIconsDemo v-if="selectedId === 'common-icons'" :is-dark="isDark" />
+      <UserInfoCardDemo v-else-if="selectedId === 'user-info-card'" :is-dark="isDark" />
       <LogoutButtonDemo v-else :is-dark="isDark" />
     </main>
   </div>
