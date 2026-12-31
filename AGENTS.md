@@ -59,7 +59,7 @@ Electron 45 · electron-vite 6 · Vue 3 + TypeScript 6 · Tailwind CSS 4 · Vite
 - 超时：单条用例上限 10s，断言与其他显式等待默认 5s；显式 `timeout` 与默认相同就不写
 - 运行 e2e 完整读取输出，不截断不过滤；非必要只跑相关文件：`pnpm e2e <文件>`
 - 用例覆盖范围变化后，同步更新 `e2e/e2e-readme.md`
-- 临时调试、截图与布局/样式核对优先用 `playwright-cli`（CDP 连接已启动的 Electron），不要把临时 spec 留在 `e2e/` 或提交：给 Electron 加 `--remote-debugging-port=9222` 启动（带 `E2E=1` 与 `PLG_DATA_DIR`），`playwright-cli attach --cdp=http://127.0.0.1:9222`，再按需 `click`（支持语义定位器）、`snapshot`、`eval`、`screenshot --filename=tmp/xxx.png`；截图放 `tmp/`，用完关闭对应 Electron 进程
+- 临时调试、截图与布局/样式核对优先用 `playwright-cli`（CDP 连接已启动的 Electron），不要把临时 spec 留在 `e2e/` 或提交：给 Electron 加 `--remote-debugging-port=9222` 启动（带 `E2E=1` 与 `PLG_DATA_DIR`；`E2E=1` 同时使 Liquid Glass 动画默认关闭，已保存偏好除外），`playwright-cli attach --cdp=http://127.0.0.1:9222`，再按需 `click`（支持语义定位器）、`snapshot`、`eval`、`screenshot --filename=tmp/xxx.png`；截图放 `tmp/`，用完关闭对应 Electron 进程
 - `e2e/*.spec.ts` 只保留需要长期回归、断言行为与锁定状态的用例；一次性排查/截图不要新增临时 e2e 文件，确需临时 spec 时用完即删不提交
 
 ## 文档分工

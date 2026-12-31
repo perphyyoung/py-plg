@@ -5,6 +5,10 @@ export interface StoreApi {
 }
 
 export interface Api {
+  launch: {
+    /** 以 E2E=1 启动（e2e 测试与 playwright-cli 调试）：动效默认关闭 */
+    e2e: boolean;
+  };
   log(level: string, message: string): Promise<void>;
   copyText(text: string): Promise<void>;
   store: StoreApi;
