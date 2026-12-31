@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
- * 全局 Toast 宿主：底部居中的 Liquid Glass 胶囊，按级别取 HIG 语义色并配状态图标。
- * 容器保持 role="status" + aria-live="polite" 常驻 DOM，提示不接收指针事件、不阻塞操作。
+ * 全局 Toast 宿主：画面正中叠放的 Liquid Glass 胶囊，按级别取 HIG 语义色并配状态图标。
+ * 观感保留 paim 特征：居中、多条从旧到新向下叠放、宽松内边距与 0.875rem 字号；
+ * 颜色与 LG 材质沿用 plg。宿主 role="status" + aria-live="polite" 常驻 DOM。
  */
-import { computed } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
 import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 import { dismissToast, toastState, type ToastLevel } from "../composables/use-toast";
@@ -20,28 +20,28 @@ const LEVEL_ICON_CODE_POINT: Partial<Record<ToastLevel, string>> = {
   error: "EC07",
 };
 
-const levelGlyph = computed(() => {
-  const codePoint = LEVEL_ICON_CODE_POINT[toastState.level];
+function glyphFor(level: ToastLevel): string {
+  const codePoint = LEVEL_ICON_CODE_POINT[level];
   if (!codePoint) return "";
   return SYMBOL_ICONS.find((icon) => icon.codePoint === codePoint)?.glyph ?? "";
-});
+}
 </script>
 
 <template>
   <Teleport to="body">
     <div data-part="toast-host" role="status" aria-live="polite" aria-atomic="true">
-      <Transition name="toast">
+      <TransitionGroup name="toast" tag="div" data-part="toast-list">
         <div
-          v-if="toastState.message"
-          key="toast"
+          v-for="toast in toastState.items"
+          :key="toast.id"
           data-part="toast-anchor"
           role="button"
           tabindex="0"
           aria-label="关闭提示"
-          :data-level="toastState.level"
-          @click="dismissToast()"
-          @keydown.enter.prevent="dismissToast()"
-          @keydown.space.prevent="dismissToast()"
+          :data-level="toast.level"
+          @click="dismissToast(toast.id)"
+          @keydown.enter.prevent="dismissToast(toast.id)"
+          @keydown.space.prevent="dismissToast(toast.id)"
         >
           <LiquidGlass
             :displacement-scale="24"
@@ -55,20 +55,20 @@ const levelGlyph = computed(() => {
             :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
             :mode="GlassMode.standard"
             :style="{ position: 'absolute', top: '50%', left: '50%' }"
-            padding="6px 14px"
+            padding="12px 20px"
           >
             <span data-part="toast-content">
               <span
-                v-if="levelGlyph"
+                v-if="glyphFor(toast.level)"
                 data-part="toast-icon"
                 aria-hidden="true"
-                :data-glyph="levelGlyph"
+                :data-glyph="glyphFor(toast.level)"
               ></span>
-              <span data-part="toast-text">{{ toastState.message }}</span>
+              <span data-part="toast-text">{{ toast.message }}</span>
             </span>
           </LiquidGlass>
         </div>
-      </Transition>
+      </TransitionGroup>
     </div>
   </Teleport>
 </template>
@@ -76,11 +76,20 @@ const levelGlyph = computed(() => {
 <style scoped>
 [data-part="toast-host"] {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 32px;
-  height: 64px;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 2000;
+  pointer-events: none;
+}
+
+[data-part="toast-list"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
   pointer-events: none;
 }
 
@@ -114,10 +123,13 @@ const levelGlyph = computed(() => {
   outline-offset: 2px;
 }
 
-/* 锚点铺满宿主：入场/离场期间与结束后都是同一尺寸的定位基准，避免 Glass 的 50% 定位发生切换 */
+/* 每条 toast 占同高槽位：入场/离场期间与结束后都是同一尺寸的定位基准，避免 Glass 的 50% 定位切换 */
 [data-part="toast-anchor"] {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: 42px;
+  pointer-events: none;
   --toast-accent: var(--color-toast-info);
 }
 
@@ -136,7 +148,7 @@ const levelGlyph = computed(() => {
 [data-part="toast-content"] {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 /* 图标用伪元素绘制：不进入 DOM 文本，role="status" 的文案断言保持纯文案 */
@@ -155,7 +167,7 @@ const levelGlyph = computed(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--toast-accent);
-  font: 500 0.8125rem/1.4 var(--font-sans);
+  font: 500 0.875rem/1.25 var(--font-sans);
   text-shadow: var(--glass-text-shadow);
 }
 

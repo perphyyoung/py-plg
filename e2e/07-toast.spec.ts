@@ -1,4 +1,63 @@
+import type { Page } from "@playwright/test";
 import { test, expect } from "./fixtures";
+
+// toast 可叠放且按条消失：每条用例从干净页面开始，避免上一条同文案 toast 未到期造成歧义
+test.beforeEach(async ({ slot }) => {
+  await slot.page.reload();
+  await slot.page.waitForLoadState("domcontentloaded");
+});
+
+async function toastGlassRects(page: Page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll("[data-part='toast-anchor'] .glass")].map((el) => {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    }),
+  );
+}
+
+test("toast 居中叠放，点击只关闭对应一条", async ({ slot }) => {
+  const { page } = slot;
+  await page
+    .getByRole("navigation", { name: "组件列表", exact: true })
+    .getByRole("button", { name: "常用图标", exact: true })
+    .click();
+  const viewport = await page.evaluate(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
+
+  // 先弹一条：单条位于画面正中（保留 paim 的居中观感）
+  await page.getByRole("button", { name: "成功 EBCE", exact: true }).click();
+  const success = page.getByText("已点击：成功（EBCE）", { exact: true });
+  await expect(success).toBeVisible();
+  await expect
+    .poll(async () => {
+      const [glass] = await toastGlassRects(page);
+      return glass
+        ? Math.abs(glass.x + glass.width / 2 - viewport.width / 2) +
+            Math.abs(glass.y + glass.height / 2 - viewport.height / 2)
+        : Infinity;
+    })
+    .toBeLessThanOrEqual(2);
+
+  // 再弹一条：多条从旧到新向下叠放，整组仍居中
+  await page.getByRole("button", { name: "展开 EB46", exact: true }).click();
+  const info = page.getByText("已点击：展开（EB46）", { exact: true });
+  await expect(info).toBeVisible();
+  await expect.poll(async () => (await toastGlassRects(page)).length).toBe(2);
+  const [top, bottom] = await toastGlassRects(page);
+  expect(bottom.y).toBeGreaterThan(top.y);
+  const groupCenterY = (top.y + bottom.y + bottom.height) / 2;
+  expect(Math.abs(groupCenterY - viewport.height / 2)).toBeLessThanOrEqual(2);
+
+  // 点击其中一条只移除该条，另一条保持（按条关闭，保留 paim 的多条行为）
+  await info.click();
+  await expect(info).toBeHidden({ timeout: 500 });
+  await expect(success).toBeVisible();
+  await success.click();
+  await expect(success).toBeHidden({ timeout: 500 });
+});
 
 test("toast 出现后位置保持稳定不跳变", async ({ slot }) => {
   const { page } = slot;
