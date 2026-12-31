@@ -5,6 +5,7 @@
  */
 import { ref, watch } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 
 const props = withDefaults(
   defineProps<{
@@ -71,9 +72,11 @@ watch(
         :blur-amount="0.06"
         :saturation="140"
         :aberration-intensity="2"
-        :elasticity="0.05"
+        :elasticity="lgMotionEnabled ? 0.05 : 0"
         :corner-radius="999"
         :over-light="!isDark"
+        :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+        :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
         :mode="GlassMode.standard"
         padding="4px 10px"
         :style="{

@@ -5,6 +5,7 @@
  */
 import { computed } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 import { toastState, type ToastLevel } from "../composables/use-toast";
 import { SYMBOL_ICONS } from "../lib/icons";
 
@@ -41,9 +42,11 @@ const levelGlyph = computed(() => {
             :blur-amount="0.06"
             :saturation="140"
             :aberration-intensity="2"
-            :elasticity="0.05"
+            :elasticity="lgMotionEnabled ? 0.05 : 0"
             :corner-radius="999"
             :over-light="!isDark"
+            :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+            :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
             :mode="GlassMode.standard"
             :style="{ position: 'absolute', top: '50%', left: '50%' }"
             padding="6px 14px"

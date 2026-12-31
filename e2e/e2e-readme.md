@@ -13,6 +13,7 @@
 | `07-toast.spec.ts`               | toast 出现后位置保持稳定不跳变                                                             |
 | `08-vditor.spec.ts`              | Vditor 页编辑器展示、编辑与分屏预览、主题跟随、离开再返回重新初始化                        |
 | `09-tags.spec.ts`                | 标签页 paim 各标签变体展示、可移除标签悬停删除、可交互标签切换选中态                       |
+| `10-settings.spec.ts`            | 设置弹窗切换 Liquid Glass 动画、Esc 关闭与重启持久化                                       |
 
 ## 01-app-shell.spec.ts
 
@@ -73,11 +74,17 @@
 
 ## 09-tags.spec.ts
 
-- 标签页标题可见；选中态（checked/solid）、尺寸（sm/md）、计数（12/128）、卡片小标签 `+4` 与快捷标签按钮均可见
+- 标签页标题可见；选中态（checked/solid）、尺寸（sm/md）、计数（12/128）、卡片小标签 `+4` 与快捷标签按钮均可见（全部使用 CSS 玻璃壳，无 LiquidGlass 实例）
 - 可移除标签初始删除按钮不可见，悬停后显示，点击删除后该标签从列表移除
 - 可交互标签点击后 `aria-pressed` 在 `true` / `false` 间切换
 - 切换深色模式后标签文字颜色与快捷标签背景色随主题 token 变化
 - 键盘聚焦可移除标签的删除按钮时按钮显现，按 Enter 完成删除
+
+## 10-settings.spec.ts
+
+- 侧边栏「设置」按钮打开设置弹窗，切换「启用 Liquid Glass 动画」开关后 `aria-checked` 与 `data-lg-motion` 同步变化
+- 关闭设置后 `slot.relaunch()` 重启，重新打开设置仍保持上次开关状态
+- 设置弹窗支持 Esc 关闭；关闭动画后标签页可交互标签仍可正常切换 `aria-pressed`
 
 ## 约定
 

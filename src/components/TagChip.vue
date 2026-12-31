@@ -1,16 +1,16 @@
 <script setup lang="ts">
 /**
- * TagChip - Liquid Glass 风格标签胶囊（适配浅/深主题）。
+ * TagChip - Liquid Glass 风格标签胶囊（静态 CSS 玻璃壳，适配浅/深主题）。
  * - variant: checked 半透明玻璃紫（默认）/ solid 实心强调紫（选中态，加粗）
- * - size: md 使用 LiquidGlass 胶囊；sm 使用 token 化 CSS 玻璃壳，避免密集小标签堆叠实例
+ * - size: sm / md 仅高度与字号不同，均使用 token 化 CSS 玻璃壳（backdrop-filter + 描边 + 内高光 + 阴影）
  * - count: 前置实心计数徽章
  * - removable: 右上角玻璃圆按钮 ✕，hover/focus-within 显示，点击派发 remove
  * - dimOnHover: hover/focus 时名称淡出，配合父级操作按钮
  * - interactive: true 时内部标签为原生 button（可点击/可聚焦）；否则为 span
  * 默认插槽传标签名；attrs 中 class/style 留在根容器，点击/aria 等透传到内部按钮。
+ * 密集标签不走 LiquidGlass 实例（避免大量 SVG 滤镜/backdrop-filter 导致滚动卡顿）。
  */
 import { computed, useAttrs } from "vue";
-import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
 
 defineOptions({ inheritAttrs: false });
 
@@ -22,8 +22,6 @@ const props = withDefaults(
     removable?: boolean;
     dimOnHover?: boolean;
     interactive?: boolean;
-    isDark: boolean;
-    mouseContainer?: HTMLElement;
   }>(),
   {
     variant: "checked",
@@ -32,14 +30,12 @@ const props = withDefaults(
     removable: false,
     dimOnHover: false,
     interactive: false,
-    mouseContainer: undefined,
   },
 );
 
 const emit = defineEmits<{ (e: "remove"): void }>();
 
 const attrs = useAttrs();
-const useLiquidGlass = computed(() => props.size !== "sm");
 
 function omitClassStyle(source: Record<string, unknown>): Record<string, unknown> {
   const result: Record<string, unknown> = {};
@@ -68,35 +64,7 @@ const labelAttrs = computed(() => (props.interactive ? omitClassStyle(attrs) : {
     :data-interactive="interactive ? 'true' : 'false'"
     v-bind="rootAttrs"
   >
-    <span v-if="useLiquidGlass" data-part="tag-glass-wrap">
-      <LiquidGlass
-        :displacement-scale="32"
-        :blur-amount="0.08"
-        :saturation="140"
-        :aberration-intensity="2"
-        :elasticity="0.12"
-        :corner-radius="999"
-        :over-light="!isDark"
-        :mouse-container="mouseContainer"
-        :mode="GlassMode.standard"
-        padding="0"
-      >
-        <component
-          :is="interactive ? 'button' : 'span'"
-          data-part="tag-label"
-          :type="interactive ? 'button' : undefined"
-          v-bind="labelAttrs"
-        >
-          <span v-if="count !== null && count !== undefined" data-part="tag-count">
-            {{ count }}
-          </span>
-          <span data-part="tag-text" :data-dim="dimOnHover ? 'true' : 'false'">
-            <slot />
-          </span>
-        </component>
-      </LiquidGlass>
-    </span>
-    <span v-else data-part="tag-shell">
+    <span data-part="tag-shell">
       <component
         :is="interactive ? 'button' : 'span'"
         data-part="tag-label"
@@ -136,51 +104,11 @@ const labelAttrs = computed(() => (props.interactive ? omitClassStyle(attrs) : {
   font-family: var(--font-sans);
 }
 
-[data-part="tag-glass-wrap"],
 [data-part="tag-shell"] {
   display: inline-flex;
   align-items: center;
   min-width: 0;
   border-radius: 999px;
-}
-
-/* 隐藏 LiquidGlass 内置高光层：内容/计数变化后其尺寸不重测，会留下错位边框 */
-[data-part="tag-glass-wrap"] :deep(span:not([data-part]):not(.glass__warp)) {
-  display: none;
-}
-
-/* LiquidGlass 根节点默认用 translate(-50%,-50%) 居中在定位点；标签需按正常文档流排列，抵消该位移 */
-[data-part="tag-glass-wrap"] :deep(div.relative) {
-  transform: none !important;
-}
-
-[data-part="tag-glass-wrap"] :deep(.glass) {
-  background-color: var(--tag-glass-bg);
-  border: 1px solid var(--tag-glass-border);
-  box-shadow:
-    var(--tag-glass-shadow),
-    inset 0 1px 0 var(--tag-sheen) !important;
-}
-
-[data-part="tag-chip"][data-variant="checked"] [data-part="tag-glass-wrap"] :deep(.glass):hover {
-  background-color: var(--tag-glass-hover-bg);
-  border-color: var(--tag-glass-hover-border);
-}
-
-[data-part="tag-chip"][data-variant="solid"] {
-  color: var(--tag-solid-text);
-}
-
-[data-part="tag-chip"][data-variant="solid"] [data-part="tag-glass-wrap"] :deep(.glass) {
-  background-color: var(--tag-solid-bg);
-  border-color: var(--tag-solid-border);
-}
-
-[data-part="tag-chip"][data-variant="solid"] [data-part="tag-glass-wrap"] :deep(.glass):hover {
-  background-color: var(--tag-solid-hover);
-}
-
-[data-part="tag-shell"] {
   background: var(--tag-glass-bg);
   border: 1px solid var(--tag-glass-border);
   box-shadow:
@@ -192,6 +120,10 @@ const labelAttrs = computed(() => (props.interactive ? omitClassStyle(attrs) : {
 [data-part="tag-chip"][data-variant="checked"] [data-part="tag-shell"]:hover {
   background: var(--tag-glass-hover-bg);
   border-color: var(--tag-glass-hover-border);
+}
+
+[data-part="tag-chip"][data-variant="solid"] {
+  color: var(--tag-solid-text);
 }
 
 [data-part="tag-chip"][data-variant="solid"] [data-part="tag-shell"] {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 
 defineProps<{
   isDark: boolean;
@@ -24,7 +25,9 @@ const stageRef = ref<HTMLElement>();
         :elasticity="0"
         :corner-radius="32"
         :over-light="!isDark"
-        :mouse-container="stageRef"
+        :mouse-container="lgMotionEnabled ? stageRef : undefined"
+        :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+        :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
         :mode="GlassMode.standard"
         :style="{ position: 'absolute', top: '50%', left: '50%' }"
         padding="24px"

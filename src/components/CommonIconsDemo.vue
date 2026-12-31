@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 import { showToast } from "../composables/use-toast";
 import { SYMBOL_ICONS } from "../lib/icons";
 
@@ -34,20 +35,23 @@ function handleIconClick(icon: {
               :blur-amount="0.08"
               :saturation="140"
               :aberration-intensity="2"
-              :elasticity="0.1"
+              :elasticity="lgMotionEnabled ? 0.1 : 0"
               :corner-radius="24"
               :over-light="!isDark"
-              :mouse-container="stageRef"
+              :mouse-container="lgMotionEnabled ? stageRef : undefined"
+              :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+              :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
               :mode="GlassMode.standard"
               :style="{ position: 'absolute', top: '50%', left: '50%' }"
               padding="var(--icon-tile-padding)"
-              @click="handleIconClick(icon)"
+              :on-click="lgMotionEnabled ? () => handleIconClick(icon) : undefined"
             >
               <button
                 type="button"
                 data-part="icon-button"
                 :data-tone="icon.tone"
                 :aria-label="`${icon.name} ${icon.codePoint}`"
+                @click.stop="handleIconClick(icon)"
               >
                 <span data-part="glyph" role="img" :aria-label="icon.name">{{ icon.glyph }}</span>
               </button>
@@ -124,6 +128,7 @@ function handleIconClick(icon: {
 }
 
 [data-part="icon-button"] {
+  position: relative;
   width: var(--icon-size);
   height: var(--icon-size);
   display: inline-flex;
@@ -134,6 +139,14 @@ function handleIconClick(icon: {
   border-radius: 12px;
   background: transparent;
   cursor: pointer;
+}
+
+/* 扩大命中区到整块玻璃，不改变字形固定盒尺寸 */
+[data-part="icon-button"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--icon-tile-padding) * -1);
+  border-radius: 24px;
 }
 
 [data-part="icon-button"]:focus-visible {

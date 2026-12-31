@@ -3,10 +3,6 @@ import { ref } from "vue";
 import { showToast } from "../composables/use-toast";
 import TagChip from "./TagChip.vue";
 
-defineProps<{
-  isDark: boolean;
-}>();
-
 interface InteractiveTag {
   name: string;
   active: boolean;
@@ -16,7 +12,6 @@ interface FilterTag extends InteractiveTag {
   count: number;
 }
 
-const stageRef = ref<HTMLElement>();
 const removableTags = ref(["旅行", "拍照", "周末", "咖啡"]);
 const interactiveTags = ref<InteractiveTag[]>([
   { name: "设计", active: true },
@@ -60,49 +55,38 @@ function clickQuickTag(name: string, owned: boolean): void {
       <h2 id="tag-title" data-part="title">标签</h2>
       <p data-part="desc">展示标签组件的各种变体形态（Liquid Glass 风格，适配深浅主题）。</p>
     </header>
-    <div ref="stageRef" data-part="stage">
+    <div data-part="stage">
       <div role="group" aria-label="选中态" data-part="tag-group">
         <h3 data-part="group-title">选中态</h3>
         <div data-part="tag-row">
-          <TagChip :is-dark="isDark" :mouse-container="stageRef">checked</TagChip>
-          <TagChip variant="solid" :is-dark="isDark" :mouse-container="stageRef">solid</TagChip>
+          <TagChip>checked</TagChip>
+          <TagChip variant="solid">solid</TagChip>
         </div>
       </div>
 
       <div role="group" aria-label="尺寸" data-part="tag-group">
         <h3 data-part="group-title">尺寸</h3>
         <div data-part="tag-row">
-          <TagChip size="sm" :is-dark="isDark" :mouse-container="stageRef">小标签</TagChip>
-          <TagChip :is-dark="isDark" :mouse-container="stageRef">默认尺寸</TagChip>
-          <TagChip size="sm" variant="solid" :is-dark="isDark" :mouse-container="stageRef">
-            小号实心
-          </TagChip>
+          <TagChip size="sm">小标签</TagChip>
+          <TagChip>默认尺寸</TagChip>
+          <TagChip size="sm" variant="solid"> 小号实心 </TagChip>
         </div>
       </div>
 
       <div role="group" aria-label="计数徽章" data-part="tag-group">
         <h3 data-part="group-title">计数徽章</h3>
         <div data-part="tag-row">
-          <TagChip :count="3" :is-dark="isDark" :mouse-container="stageRef">风景</TagChip>
-          <TagChip variant="solid" :count="12" :is-dark="isDark" :mouse-container="stageRef">
-            人像
-          </TagChip>
-          <TagChip :count="0" :is-dark="isDark" :mouse-container="stageRef">零计数</TagChip>
-          <TagChip :count="128" :is-dark="isDark" :mouse-container="stageRef">多位数</TagChip>
+          <TagChip :count="3">风景</TagChip>
+          <TagChip variant="solid" :count="12"> 人像 </TagChip>
+          <TagChip :count="0">零计数</TagChip>
+          <TagChip :count="128">多位数</TagChip>
         </div>
       </div>
 
       <div role="group" aria-label="可移除" data-part="tag-group">
         <h3 data-part="group-title">可移除</h3>
         <div data-part="tag-row">
-          <TagChip
-            v-for="tag in removableTags"
-            :key="tag"
-            removable
-            :is-dark="isDark"
-            :mouse-container="stageRef"
-            @remove="removeRemovable(tag)"
-          >
+          <TagChip v-for="tag in removableTags" :key="tag" removable @remove="removeRemovable(tag)">
             {{ tag }}
           </TagChip>
           <p v-if="removableTags.length === 0" data-part="empty">已全部移除</p>
@@ -113,7 +97,7 @@ function clickQuickTag(name: string, owned: boolean): void {
         <h3 data-part="group-title">悬停淡出与操作</h3>
         <div data-part="tag-row">
           <span data-part="hover-action-host">
-            <TagChip :count="5" dim-on-hover :is-dark="isDark" :mouse-container="stageRef">
+            <TagChip :count="5" dim-on-hover>
               {{ hoverTag }}
             </TagChip>
             <button
@@ -153,8 +137,6 @@ function clickQuickTag(name: string, owned: boolean): void {
             interactive
             :variant="item.active ? 'solid' : 'checked'"
             :aria-pressed="item.active ? 'true' : 'false'"
-            :is-dark="isDark"
-            :mouse-container="stageRef"
             @click="toggleTag(item)"
           >
             {{ item.name }}
@@ -172,8 +154,6 @@ function clickQuickTag(name: string, owned: boolean): void {
             :variant="item.active ? 'solid' : 'checked'"
             :count="item.count"
             :aria-pressed="item.active ? 'true' : 'false'"
-            :is-dark="isDark"
-            :mouse-container="stageRef"
             @click="toggleTag(item)"
           >
             {{ item.name }}
@@ -185,13 +165,7 @@ function clickQuickTag(name: string, owned: boolean): void {
         <h3 data-part="group-title">卡片小标签</h3>
         <div data-part="tag-row">
           <div data-part="card-tags">
-            <TagChip
-              v-for="tag in cardTags"
-              :key="tag"
-              size="sm"
-              :is-dark="isDark"
-              :mouse-container="stageRef"
-            >
+            <TagChip v-for="tag in cardTags" :key="tag" size="sm">
               {{ tag }}
             </TagChip>
             <span data-part="overflow-badge">+4</span>

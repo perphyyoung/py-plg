@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 import type { ShowcaseId, ShowcaseItem } from "../lib/showcase";
 
 defineProps<{
@@ -12,9 +13,22 @@ defineProps<{
 const emit = defineEmits<{
   select: [id: ShowcaseId];
   toggleTheme: [];
+  openSettings: [];
 }>();
 
 const listRef = ref<HTMLElement>();
+
+function selectItem(id: ShowcaseId): void {
+  emit("select", id);
+}
+
+function toggleTheme(): void {
+  emit("toggleTheme");
+}
+
+function openSettings(): void {
+  emit("openSettings");
+}
 </script>
 
 <template>
@@ -32,14 +46,16 @@ const listRef = ref<HTMLElement>();
             :blur-amount="item.id === selectedId ? 0.1 : 0.08"
             :saturation="item.id === selectedId ? 150 : 140"
             :aberration-intensity="2"
-            :elasticity="item.id === selectedId ? 0.15 : 0.1"
+            :elasticity="lgMotionEnabled ? (item.id === selectedId ? 0.15 : 0.1) : 0"
             :corner-radius="999"
             :over-light="!isDark"
-            :mouse-container="listRef"
+            :mouse-container="lgMotionEnabled ? listRef : undefined"
+            :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+            :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
             :mode="GlassMode.standard"
             :style="{ position: 'absolute', top: '50%', left: '50%' }"
             padding="0"
-            @click="emit('select', item.id)"
+            :on-click="lgMotionEnabled ? () => selectItem(item.id) : undefined"
           >
             <button
               type="button"
@@ -47,6 +63,7 @@ const listRef = ref<HTMLElement>();
               :data-selected="item.id === selectedId"
               :aria-current="item.id === selectedId ? 'true' : 'false'"
               :aria-label="item.title"
+              @click.stop="selectItem(item.id)"
             >
               {{ item.title }}
             </button>
@@ -54,52 +71,93 @@ const listRef = ref<HTMLElement>();
         </li>
       </ul>
     </nav>
-    <div data-part="theme-slot">
-      <LiquidGlass
-        :displacement-scale="32"
-        :blur-amount="0.08"
-        :saturation="140"
-        :aberration-intensity="2"
-        :elasticity="0.1"
-        :corner-radius="999"
-        :over-light="!isDark"
-        :mode="GlassMode.standard"
-        :style="{ position: 'absolute', top: '50%', left: '50%' }"
-        padding="var(--theme-toggle-padding)"
-        @click="emit('toggleTheme')"
-      >
-        <button
-          type="button"
-          data-part="theme-toggle"
-          aria-label="深色模式"
-          :aria-pressed="isDark ? 'true' : 'false'"
+    <div data-part="sidebar-footer">
+      <div data-part="settings-slot">
+        <LiquidGlass
+          :displacement-scale="32"
+          :blur-amount="0.08"
+          :saturation="140"
+          :aberration-intensity="2"
+          :elasticity="lgMotionEnabled ? 0.1 : 0"
+          :corner-radius="999"
+          :over-light="!isDark"
+          :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+          :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+          :mode="GlassMode.standard"
+          :style="{ position: 'absolute', top: '50%', left: '50%' }"
+          padding="var(--theme-toggle-padding)"
+          :on-click="lgMotionEnabled ? openSettings : undefined"
         >
-          <svg
-            v-if="isDark"
-            data-part="theme-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
+          <button
+            type="button"
+            data-part="settings-toggle"
+            aria-label="设置"
+            @click.stop="openSettings"
           >
-            <path
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"
-            />
-          </svg>
-          <svg v-else data-part="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" />
-            <path
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"
-            />
-          </svg>
-        </button>
-      </LiquidGlass>
+            <svg data-part="settings-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M4 6h8m4 0h4M4 12h2m4 0h10M4 18h10m4 0h2"
+              />
+              <circle cx="14" cy="6" r="2" stroke="currentColor" stroke-width="2" />
+              <circle cx="8" cy="12" r="2" stroke="currentColor" stroke-width="2" />
+              <circle cx="16" cy="18" r="2" stroke="currentColor" stroke-width="2" />
+            </svg>
+          </button>
+        </LiquidGlass>
+      </div>
+      <div data-part="theme-slot">
+        <LiquidGlass
+          :displacement-scale="32"
+          :blur-amount="0.08"
+          :saturation="140"
+          :aberration-intensity="2"
+          :elasticity="lgMotionEnabled ? 0.1 : 0"
+          :corner-radius="999"
+          :over-light="!isDark"
+          :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+          :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+          :mode="GlassMode.standard"
+          :style="{ position: 'absolute', top: '50%', left: '50%' }"
+          padding="var(--theme-toggle-padding)"
+          :on-click="lgMotionEnabled ? toggleTheme : undefined"
+        >
+          <button
+            type="button"
+            data-part="theme-toggle"
+            aria-label="深色模式"
+            :aria-pressed="isDark ? 'true' : 'false'"
+            @click.stop="toggleTheme"
+          >
+            <svg
+              v-if="isDark"
+              data-part="theme-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"
+              />
+            </svg>
+            <svg v-else data-part="theme-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" />
+              <path
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"
+              />
+            </svg>
+          </button>
+        </LiquidGlass>
+      </div>
     </div>
   </aside>
 </template>
@@ -193,15 +251,24 @@ aside {
   font-weight: 700;
 }
 
-[data-part="theme-slot"] {
-  position: relative;
+[data-part="sidebar-footer"] {
   margin-top: auto;
-  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+[data-part="theme-slot"],
+[data-part="settings-slot"] {
+  position: relative;
   width: 44px;
   height: 44px;
 }
 
-[data-part="theme-toggle"] {
+[data-part="theme-toggle"],
+[data-part="settings-toggle"] {
+  position: relative;
   width: var(--theme-icon-size);
   height: var(--theme-icon-size);
   display: flex;
@@ -215,12 +282,23 @@ aside {
   cursor: pointer;
 }
 
-[data-part="theme-toggle"]:focus-visible {
+/* 扩大图标按钮命中区到 44×44，不改变玻璃测量尺寸 */
+[data-part="theme-toggle"]::before,
+[data-part="settings-toggle"]::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 999px;
+}
+
+[data-part="theme-toggle"]:focus-visible,
+[data-part="settings-toggle"]:focus-visible {
   outline: 2px solid var(--color-focus-ring);
   outline-offset: 8px;
 }
 
-[data-part="theme-icon"] {
+[data-part="theme-icon"],
+[data-part="settings-icon"] {
   width: var(--theme-icon-size);
   height: var(--theme-icon-size);
 }

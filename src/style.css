@@ -182,3 +182,23 @@ body {
   font-size: 0.875rem;
   line-height: 1.5;
 }
+
+/* 关闭 Liquid Glass 动画：冻结过渡与微位移，仅保留静态玻璃样式 */
+:root[data-lg-motion="off"] .glass,
+:root[data-lg-motion="off"] .glass__warp {
+  transition: none !important;
+}
+
+:root[data-lg-motion="off"] [data-part="tag-text"],
+:root[data-lg-motion="off"] [data-part="tag-remove"],
+:root[data-lg-motion="off"] [data-part="hover-action"],
+:root[data-lg-motion="off"] [data-part="quick-tag"],
+:root[data-lg-motion="off"] [data-part="switch-track"],
+:root[data-lg-motion="off"] [data-part="switch-thumb"] {
+  transition: none !important;
+}
+
+:root[data-lg-motion="off"] [data-part="tag-remove"],
+:root[data-lg-motion="off"] [data-part="hover-action"] {
+  transform: none !important;
+}

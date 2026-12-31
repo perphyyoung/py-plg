@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
+import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
 
 defineProps<{
   isDark: boolean;
@@ -27,16 +28,18 @@ function handleLogout(): void {
         :blur-amount="0.1"
         :saturation="130"
         :aberration-intensity="2"
-        :elasticity="0.35"
+        :elasticity="lgMotionEnabled ? 0.35 : 0"
         :corner-radius="100"
         :over-light="!isDark"
-        :mouse-container="stageRef"
+        :mouse-container="lgMotionEnabled ? stageRef : undefined"
+        :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+        :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
         :mode="GlassMode.standard"
         padding="8px 16px"
         :style="{ position: 'absolute', top: '50%', left: '50%' }"
-        @click="handleLogout"
+        :on-click="lgMotionEnabled ? handleLogout : undefined"
       >
-        <button type="button" data-part="logout-button">
+        <button type="button" data-part="logout-button" @click.stop="handleLogout">
           <span>退出登录</span>
           <svg data-part="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
@@ -57,9 +60,11 @@ function handleLogout(): void {
         :blur-amount="0.06"
         :saturation="140"
         :aberration-intensity="2"
-        :elasticity="0.05"
+        :elasticity="lgMotionEnabled ? 0.05 : 0"
         :corner-radius="999"
         :over-light="!isDark"
+        :global-mouse-pos="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
+        :mouse-offset="lgMotionEnabled ? undefined : STATIC_MOUSE_POINT"
         :mode="GlassMode.standard"
         :style="{ position: 'absolute', top: '50%', left: '50%' }"
         padding="6px 14px"
@@ -106,6 +111,7 @@ function handleLogout(): void {
 }
 
 [data-part="logout-button"] {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -120,6 +126,14 @@ function handleLogout(): void {
   line-height: 1;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   cursor: pointer;
+}
+
+/* 扩大命中区到整块玻璃 */
+[data-part="logout-button"]::before {
+  content: "";
+  position: absolute;
+  inset: -8px -16px;
+  border-radius: 999px;
 }
 
 [data-part="logout-button"]:focus-visible {
