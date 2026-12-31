@@ -9,7 +9,8 @@ export type ShowcaseId =
   | "common-icons"
   | "user-info-card"
   | "logout-button"
-  | "searchable-dropdown";
+  | "searchable-dropdown"
+  | "vditor";
 
 export interface ShowcaseItem {
   id: ShowcaseId;
@@ -37,6 +38,11 @@ export const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
     id: "searchable-dropdown",
     title: "下拉框",
     description: "可搜索下拉框：支持按关键字筛选选项，并可一键清除当前筛选。",
+  },
+  {
+    id: "vditor",
+    title: "Vditor",
+    description: "浏览器端 Markdown 编辑器，支持所见即所得、即时渲染与分屏预览。",
   },
 ];
 

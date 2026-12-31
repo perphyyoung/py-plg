@@ -59,6 +59,10 @@
     radial-gradient(circle at 28% 28%, #ffd08a 0%, transparent 55%),
     radial-gradient(circle at 74% 72%, #8ecdf7 0%, transparent 55%),
     linear-gradient(135deg, #fff1dc 0%, #e3f2fd 55%, #d7f0e4 100%);
+  --stage-vditor-bg:
+    radial-gradient(circle at 25% 20%, #ffd08a 0%, transparent 55%),
+    radial-gradient(circle at 78% 75%, #8ecdf7 0%, transparent 55%),
+    linear-gradient(135deg, #fff1dc 0%, #e3f2fd 55%, #d7f0e4 100%);
 }
 
 :root[data-theme="dark"] {
@@ -99,6 +103,10 @@
   --stage-dropdown-bg:
     radial-gradient(circle at 28% 28%, #b45309 0%, transparent 55%),
     radial-gradient(circle at 74% 72%, #1d4ed8 0%, transparent 55%),
+    linear-gradient(135deg, #2a1a0b 0%, #0e2438 55%, #0b2b26 100%);
+  --stage-vditor-bg:
+    radial-gradient(circle at 25% 20%, #b45309 0%, transparent 55%),
+    radial-gradient(circle at 78% 75%, #1d4ed8 0%, transparent 55%),
     linear-gradient(135deg, #2a1a0b 0%, #0e2438 55%, #0b2b26 100%);
 }
 

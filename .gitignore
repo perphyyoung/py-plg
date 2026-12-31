@@ -6,3 +6,4 @@ plg-data*/
 tmp*
 temp*
 test-results
+.playwright-cli/

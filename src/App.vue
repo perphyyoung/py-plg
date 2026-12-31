@@ -6,6 +6,7 @@ import LogoutButtonDemo from "./components/LogoutButtonDemo.vue";
 import SearchableDropdownDemo from "./components/SearchableDropdownDemo.vue";
 import ShowcaseSidebar from "./components/ShowcaseSidebar.vue";
 import UserInfoCardDemo from "./components/UserInfoCardDemo.vue";
+import VditorDemo from "./components/VditorDemo.vue";
 import { useTheme } from "./composables/use-theme";
 import {
   SHOWCASE_ITEMS,
@@ -44,7 +45,8 @@ onMounted(() => {
       <CommonIconsDemo v-if="selectedId === 'common-icons'" :is-dark="isDark" />
       <UserInfoCardDemo v-else-if="selectedId === 'user-info-card'" :is-dark="isDark" />
       <LogoutButtonDemo v-else-if="selectedId === 'logout-button'" :is-dark="isDark" />
-      <SearchableDropdownDemo v-else :is-dark="isDark" />
+      <SearchableDropdownDemo v-else-if="selectedId === 'searchable-dropdown'" :is-dark="isDark" />
+      <VditorDemo v-else :is-dark="isDark" />
     </main>
     <LiquidToastHost :is-dark="isDark" />
   </div>
