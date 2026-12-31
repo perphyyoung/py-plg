@@ -6,7 +6,7 @@
 import { computed } from "vue";
 import { GlassMode, LiquidGlass } from "@wxperia/liquid-glass-vue";
 import { STATIC_MOUSE_POINT, lgMotionEnabled } from "../composables/use-lg-motion";
-import { toastState, type ToastLevel } from "../composables/use-toast";
+import { dismissToast, toastState, type ToastLevel } from "../composables/use-toast";
 import { SYMBOL_ICONS } from "../lib/icons";
 
 defineProps<{
@@ -35,7 +35,13 @@ const levelGlyph = computed(() => {
           v-if="toastState.message"
           key="toast"
           data-part="toast-anchor"
+          role="button"
+          tabindex="0"
+          aria-label="关闭提示"
           :data-level="toastState.level"
+          @click="dismissToast()"
+          @keydown.enter.prevent="dismissToast()"
+          @keydown.space.prevent="dismissToast()"
         >
           <LiquidGlass
             :displacement-scale="24"
@@ -89,6 +95,23 @@ const levelGlyph = computed(() => {
   box-shadow:
     var(--sidebar-glass-shadow),
     0 0 18px color-mix(in srgb, var(--toast-accent) 30%, transparent) !important;
+  /* 仅可见胶囊本体接收点击；宿主与锚点保持不拦截，空白区域点击穿透 */
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* 淡出期间不再拦截点击，避免正在消失的胶囊挡住下方元素 */
+.toast-leave-active :deep(.glass) {
+  pointer-events: none !important;
+}
+
+[data-part="toast-anchor"]:focus-visible {
+  outline: none;
+}
+
+[data-part="toast-anchor"]:focus-visible :deep(.glass) {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
 }
 
 /* 锚点铺满宿主：入场/离场期间与结束后都是同一尺寸的定位基准，避免 Glass 的 50% 定位发生切换 */

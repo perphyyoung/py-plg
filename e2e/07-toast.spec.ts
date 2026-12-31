@@ -94,3 +94,21 @@ for (const theme of THEME_CASES) {
     });
   }
 }
+
+test("点击 toast 立即消失且不阻塞后续操作", async ({ slot }) => {
+  const { page } = slot;
+  const nav = page.getByRole("navigation", { name: "组件列表", exact: true });
+  await nav.getByRole("button", { name: "常用图标", exact: true }).click();
+
+  await page.getByRole("button", { name: "警告 EC10", exact: true }).click();
+  const text = page.getByText("已点击：警告（EC10）", { exact: true });
+  await expect(text).toBeVisible();
+
+  // 警告 toast 自然停留 4s：点击后需远短于该时长消失，确认由点击触发而非自动到期
+  await text.click();
+  await expect(text).toBeHidden({ timeout: 500 });
+
+  // 宿主空白区域不拦截，后续图标仍可正常点击弹新 toast
+  await page.getByRole("button", { name: "展开 EB46", exact: true }).click();
+  await expect(page.getByText("已点击：展开（EB46）", { exact: true })).toBeVisible();
+});
