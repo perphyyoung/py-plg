@@ -47,6 +47,21 @@ describe("Vditor 本地配置", () => {
     expect(options.preview.markdown.inlineMath).toBe(false);
     expect(options.preview.markdown.mathBlockPreview).toBe(false);
   });
+
+  it("透传输入与失焦回调", () => {
+    const onInput = vi.fn();
+    const onBlur = vi.fn();
+    const options = buildVditorOptions({
+      isDark: false,
+      cdn: "file:///app/vditor",
+      value: "# hi",
+      callbacks: { onInput, onBlur },
+    });
+    options.input?.("# changed");
+    options.blur?.("# blurred");
+    expect(onInput).toHaveBeenCalledWith("# changed");
+    expect(onBlur).toHaveBeenCalledWith("# blurred");
+  });
 });
 
 describe("Vditor 代码块复制按钮", () => {

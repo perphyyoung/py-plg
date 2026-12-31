@@ -39,11 +39,23 @@ export function replaceInlineCodeCopyHandlers(copy: HTMLElement, copiedLabel = "
   });
 }
 
-export function buildVditorOptions(input: { isDark: boolean; cdn: string; value: string }) {
+export interface VditorCallbacks {
+  onInput?: (value: string) => void;
+  onBlur?: (value: string) => void;
+}
+
+export function buildVditorOptions(input: {
+  isDark: boolean;
+  cdn: string;
+  value: string;
+  callbacks?: VditorCallbacks;
+}) {
   const { theme, contentTheme, codeTheme } = resolveVditorPalette(input.isDark);
   return {
     cdn: input.cdn,
     value: input.value,
+    input: input.callbacks?.onInput,
+    blur: input.callbacks?.onBlur,
     height: 360,
     mode: "ir" as const,
     lang: "zh_CN" as const,

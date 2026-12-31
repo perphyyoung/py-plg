@@ -73,3 +73,20 @@ test("Vditor 代码块复制按钮可复制代码并显示已复制提示", asyn
     .toContain('const message: string = "Hello, Vditor";');
   await expect(region.locator('[aria-label="已复制"]').first()).toBeVisible();
 });
+
+test("Vditor 内容存入 SQLite 并在重启后恢复", async ({ slot }) => {
+  const { page } = slot;
+  const { nav, editor } = await openVditor(page);
+
+  await editor.getByText("列表项一", { exact: true }).click();
+  await page.keyboard.insertText(" SQLITE_PERSIST_MARKER");
+  await expect(editor).toContainText("SQLITE_PERSIST_MARKER");
+
+  await nav.getByRole("button", { name: "常用图标", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "常用图标", exact: true })).toBeVisible();
+
+  await slot.relaunch();
+  const reopened = await openVditor(slot.page);
+  await expect(reopened.editor).toContainText("SQLITE_PERSIST_MARKER");
+  await expect(reopened.editor).toContainText("Vditor 示例");
+});

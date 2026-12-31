@@ -1,6 +1,8 @@
 import { app, BrowserWindow, clipboard, ipcMain, Menu, shell } from "electron";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { closeDatabase, DATABASE_FILE_NAME, initDatabase } from "./database";
+import { deleteKvValue, getKvValue, setKvValue } from "./kvStore";
 import { log, logPath } from "./logger";
 
 const devUrl = process.env["ELECTRON_RENDERER_URL"];
@@ -34,6 +36,38 @@ ipcMain.handle("clipboard:write", (_event, text: unknown): void => {
   }
   clipboard.writeText(text);
 });
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** 主进程 SQLite 通用键值存储 IPC（渲染进程经 preload 的 window.api.store 调用） */
+function registerStoreIpc(): void {
+  ipcMain.handle("store:get", (_event, namespace: unknown, key: unknown): string | null => {
+    try {
+      return getKvValue(namespace, key);
+    } catch (error) {
+      log.warn(`[ipc store:get] ${describeError(error)}`);
+      throw error;
+    }
+  });
+  ipcMain.handle("store:set", (_event, namespace: unknown, key: unknown, value: unknown): void => {
+    try {
+      setKvValue(namespace, key, value);
+    } catch (error) {
+      log.warn(`[ipc store:set] ${describeError(error)}`);
+      throw error;
+    }
+  });
+  ipcMain.handle("store:delete", (_event, namespace: unknown, key: unknown): void => {
+    try {
+      deleteKvValue(namespace, key);
+    } catch (error) {
+      log.warn(`[ipc store:delete] ${describeError(error)}`);
+      throw error;
+    }
+  });
+}
 
 function appIconPath(): string {
   // dev 读项目根 resources；打包后 extraResources 把它复制到 resourcesPath 顶层
@@ -84,6 +118,8 @@ app.whenReady().then(() => {
     `[start] electron=${process.versions.electron} node=${process.versions.node} ` +
       `data=${dataRoot()} log=${logPath}`,
   );
+  initDatabase(join(dataRoot(), DATABASE_FILE_NAME));
+  registerStoreIpc();
   createWindow();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -91,6 +127,7 @@ app.whenReady().then(() => {
 });
 
 app.on("will-quit", () => {
+  closeDatabase();
   log.debug("[quit] 应用退出");
 });
 

@@ -36,12 +36,13 @@ Electron 45 · electron-vite 6 · Vue 3 + TypeScript 6 · Tailwind CSS 4 · Vite
 - release：`userData`，即 `%APPDATA%\plg\`
 - e2e：`E2E=1` + `PLG_DATA_DIR` 指定的临时目录；主进程在 ready 前 `app.setPath("userData", ...)`
 - dev / e2e 的 Chromium 数据（localStorage 等）也落在应用数据目录：dev 判定看 `ELECTRON_RENDERER_URL`（electron-vite 注入），不能用 `app.isPackaged`
+- SQLite 数据库：`plg.db` 落在上述应用数据目录（dev `plg-data/plg.db`、e2e `PLG_DATA_DIR/plg.db`、release `%APPDATA%\plg\plg.db`）；主进程用内置 `node:sqlite`，渲染进程经 `window.api.store` IPC 访问，不直接 import `node:` 模块
 
 ## 日志
 
 - 落盘位置：dev 与 e2e 写项目根 `plg.log`；release 写 `userData/plg.log`
 - 级别：dev 与 release 为 `info`；e2e 为 `debug`；console 非 e2e 只留 `warn`，e2e 静音
-- 主进程用 `electron/logger.ts` 导出的 `log`，行首带固定前缀（`[start]` / `[quit]` / `[ipc 通道名]` / `[preload]` / `[renderer gone]`）
+- 主进程用 `electron/logger.ts` 导出的 `log`，行首带固定前缀（`[start]` / `[quit]` / `[db]` / `[ipc 通道名]` / `[preload]` / `[renderer gone]`）
 - 渲染进程用 `window.api.log(level, message)`，经 IPC `log:renderer` 落盘，前缀 `[renderer]`
 - 禁止静默 `catch`：捕获后至少写一条日志
 - 清空日志用 `Clear-Content plg.log`，不要删除文件（主进程还持有句柄）

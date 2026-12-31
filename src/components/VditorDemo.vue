@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import "vditor/dist/index.css";
 import { buildVditorCdnUrl, buildVditorOptions, vditorThemeArgs } from "../lib/vditor";
+import { loadVditorContent, saveVditorContent } from "../lib/vditorContent";
 
 const props = defineProps<{
   isDark: boolean;
@@ -22,9 +23,12 @@ console.log(message);
 \`\`\`
 `;
 
+const SAVE_DEBOUNCE_MS = 300;
+
 type VditorOptions = ReturnType<typeof buildVditorOptions>;
 
 interface VditorInstance {
+  getValue(): string;
   setTheme(
     theme: "dark" | "classic",
     contentTheme?: string,
@@ -45,9 +49,38 @@ declare global {
 const host = ref<HTMLDivElement | null>(null);
 let vditor: VditorInstance | null = null;
 let disposed = false;
+let pendingMarkdown: string | null = null;
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let saveChain: Promise<void> = Promise.resolve();
 
 function logWarn(message: string): void {
   void window.api.log("warn", `[VditorDemo] ${message}`);
+}
+
+function scheduleSave(markdown: string): void {
+  pendingMarkdown = markdown;
+  if (saveTimer !== null) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    flushSave();
+  }, SAVE_DEBOUNCE_MS);
+}
+
+function flushSave(): void {
+  if (saveTimer !== null) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  if (pendingMarkdown === null) return;
+  const markdown = pendingMarkdown;
+  pendingMarkdown = null;
+  saveChain = saveChain
+    .then(async () => {
+      await saveVditorContent(markdown);
+    })
+    .catch((error: unknown) => {
+      logWarn(`保存失败：${error instanceof Error ? error.message : String(error)}`);
+    });
 }
 
 function loadScript(id: string, src: string): Promise<void> {
@@ -100,12 +133,25 @@ async function ensureIconScript(cdn: string): Promise<void> {
 async function mountVditor(): Promise<void> {
   const cdn = buildVditorCdnUrl(document.baseURI);
   try {
+    const stored = await loadVditorContent();
+    if (disposed || !host.value) return;
     const VditorConstructor = await ensureCoreScript(cdn);
     await ensureIconScript(cdn);
     if (disposed || !host.value) return;
     vditor = new VditorConstructor(
       host.value,
-      buildVditorOptions({ isDark: props.isDark, cdn, value: INITIAL_MARKDOWN }),
+      buildVditorOptions({
+        isDark: props.isDark,
+        cdn,
+        value: stored ?? INITIAL_MARKDOWN,
+        callbacks: {
+          onInput: (value) => scheduleSave(value),
+          onBlur: (value) => {
+            pendingMarkdown = value;
+            flushSave();
+          },
+        },
+      }),
     );
   } catch (error) {
     logWarn(`初始化失败：${error instanceof Error ? error.message : String(error)}`);
@@ -126,6 +172,12 @@ watch(
 onBeforeUnmount(() => {
   disposed = true;
   if (!vditor) return;
+  try {
+    pendingMarkdown = vditor.getValue();
+  } catch (error) {
+    logWarn(`读取内容失败：${error instanceof Error ? error.message : String(error)}`);
+  }
+  flushSave();
   try {
     vditor.destroy();
   } catch (error) {
