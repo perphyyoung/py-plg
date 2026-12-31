@@ -48,7 +48,7 @@ onMounted(() => {
       <LogoutButtonDemo v-else-if="selectedId === 'logout-button'" :is-dark="isDark" />
       <SearchableDropdownDemo v-else-if="selectedId === 'searchable-dropdown'" :is-dark="isDark" />
       <VditorDemo v-else-if="selectedId === 'vditor'" :is-dark="isDark" />
-      <TagDemo v-else />
+      <TagDemo v-else :is-dark="isDark" />
     </main>
     <LiquidToastHost :is-dark="isDark" />
   </div>

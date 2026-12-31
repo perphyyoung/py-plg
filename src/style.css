@@ -67,9 +67,31 @@
     radial-gradient(circle at 26% 22%, #ffd08a 0%, transparent 55%),
     radial-gradient(circle at 76% 72%, #8ecdf7 0%, transparent 55%),
     linear-gradient(135deg, #fff1dc 0%, #e3f2fd 55%, #d7f0e4 100%);
-  /* paim 标签为深色主题配色：统一放在深色底板上，浅/深主题都保持对比度 */
-  --tag-board-bg: rgba(17, 24, 39, 0.92);
-  --tag-board-border: rgba(255, 255, 255, 0.14);
+  /* 标签语义色：浅/深主题各自保证玻璃胶囊文字与控件边界对比度 */
+  --tag-text: #3b1a80;
+  --tag-glass-bg: rgba(139, 92, 246, 0.16);
+  --tag-glass-hover-bg: rgba(139, 92, 246, 0.24);
+  --tag-glass-border: rgba(109, 40, 217, 0.42);
+  --tag-glass-hover-border: rgba(109, 40, 217, 0.7);
+  --tag-glass-shadow: 0 6px 18px rgba(76, 29, 149, 0.14);
+  --tag-sheen: rgba(255, 255, 255, 0.55);
+  --tag-solid-bg: #6d28d9;
+  --tag-solid-hover: #5b21b6;
+  --tag-solid-border: rgba(255, 255, 255, 0.32);
+  --tag-solid-text: #ffffff;
+  --tag-count-bg: #1d4ed8;
+  --tag-count-text: #ffffff;
+  --tag-action-bg: rgba(255, 255, 255, 0.9);
+  --tag-action-border: rgba(0, 0, 0, 0.14);
+  --tag-action-text: #4b5563;
+  --tag-action-danger: #b91c1c;
+  --tag-action-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+  --tag-quick-bg: rgba(255, 255, 255, 0.55);
+  --tag-quick-hover-bg: rgba(255, 255, 255, 0.85);
+  --tag-quick-border: rgba(0, 0, 0, 0.16);
+  --tag-quick-text: #2f2f33;
+  --tag-overflow-bg: #fef3c7;
+  --tag-overflow-text: #92400e;
 }
 
 :root[data-theme="dark"] {
@@ -119,8 +141,30 @@
     radial-gradient(circle at 26% 22%, #b45309 0%, transparent 55%),
     radial-gradient(circle at 76% 72%, #1d4ed8 0%, transparent 55%),
     linear-gradient(135deg, #2a1a0b 0%, #0e2438 55%, #0b2b26 100%);
-  --tag-board-bg: rgba(17, 24, 39, 0.88);
-  --tag-board-border: rgba(255, 255, 255, 0.12);
+  --tag-text: #f5f3ff;
+  --tag-glass-bg: rgba(139, 92, 246, 0.22);
+  --tag-glass-hover-bg: rgba(139, 92, 246, 0.32);
+  --tag-glass-border: rgba(196, 181, 253, 0.5);
+  --tag-glass-hover-border: rgba(221, 214, 254, 0.72);
+  --tag-glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --tag-sheen: rgba(255, 255, 255, 0.18);
+  --tag-solid-bg: #7c3aed;
+  --tag-solid-hover: #8b5cf6;
+  --tag-solid-border: rgba(255, 255, 255, 0.26);
+  --tag-solid-text: #ffffff;
+  --tag-count-bg: #2563eb;
+  --tag-count-text: #ffffff;
+  --tag-action-bg: rgba(31, 41, 55, 0.9);
+  --tag-action-border: rgba(255, 255, 255, 0.18);
+  --tag-action-text: #d1d5db;
+  --tag-action-danger: #f87171;
+  --tag-action-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  --tag-quick-bg: rgba(31, 41, 55, 0.55);
+  --tag-quick-hover-bg: rgba(55, 65, 81, 0.75);
+  --tag-quick-border: rgba(255, 255, 255, 0.2);
+  --tag-quick-text: #e5e7eb;
+  --tag-overflow-bg: rgba(0, 0, 0, 0.6);
+  --tag-overflow-text: #fbbf24;
 }
 
 html,
