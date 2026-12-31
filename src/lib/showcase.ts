@@ -10,7 +10,8 @@ export type ShowcaseId =
   | "user-info-card"
   | "logout-button"
   | "searchable-dropdown"
-  | "vditor";
+  | "vditor"
+  | "tag";
 
 export interface ShowcaseItem {
   id: ShowcaseId;
@@ -43,6 +44,11 @@ export const SHOWCASE_ITEMS: readonly ShowcaseItem[] = [
     id: "vditor",
     title: "Vditor",
     description: "浏览器端 Markdown 编辑器，支持所见即所得、即时渲染与分屏预览。",
+  },
+  {
+    id: "tag",
+    title: "标签",
+    description: "展示 paim 标签组件的各种变体：选中态、尺寸、计数、可移除与悬停操作。",
   },
 ];
 

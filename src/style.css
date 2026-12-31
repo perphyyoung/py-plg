@@ -63,6 +63,13 @@
     radial-gradient(circle at 25% 20%, #ffd08a 0%, transparent 55%),
     radial-gradient(circle at 78% 75%, #8ecdf7 0%, transparent 55%),
     linear-gradient(135deg, #fff1dc 0%, #e3f2fd 55%, #d7f0e4 100%);
+  --stage-tags-bg:
+    radial-gradient(circle at 26% 22%, #ffd08a 0%, transparent 55%),
+    radial-gradient(circle at 76% 72%, #8ecdf7 0%, transparent 55%),
+    linear-gradient(135deg, #fff1dc 0%, #e3f2fd 55%, #d7f0e4 100%);
+  /* paim 标签为深色主题配色：统一放在深色底板上，浅/深主题都保持对比度 */
+  --tag-board-bg: rgba(17, 24, 39, 0.92);
+  --tag-board-border: rgba(255, 255, 255, 0.14);
 }
 
 :root[data-theme="dark"] {
@@ -108,6 +115,12 @@
     radial-gradient(circle at 25% 20%, #b45309 0%, transparent 55%),
     radial-gradient(circle at 78% 75%, #1d4ed8 0%, transparent 55%),
     linear-gradient(135deg, #2a1a0b 0%, #0e2438 55%, #0b2b26 100%);
+  --stage-tags-bg:
+    radial-gradient(circle at 26% 22%, #b45309 0%, transparent 55%),
+    radial-gradient(circle at 76% 72%, #1d4ed8 0%, transparent 55%),
+    linear-gradient(135deg, #2a1a0b 0%, #0e2438 55%, #0b2b26 100%);
+  --tag-board-bg: rgba(17, 24, 39, 0.88);
+  --tag-board-border: rgba(255, 255, 255, 0.12);
 }
 
 html,
